@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>지류 단서 프롬프트</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--paper:#f6f3ec;--card:#fffdf8;--ink:#1d1b19;--muted:#6b655c;--rule:#d9d3c6;--p:#8a3b2c;--p-bg:#f3e1db;--g:#2f5d4e;--g-bg:#dcebe4;--display:"Noto Serif KR","Batang",serif;--body:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#161513;--card:#1f1d1a;--ink:#ece7dc;--muted:#a39b8c;--rule:#3a372f;--p:#e0907d;--p-bg:#3a2520;--g:#8fc7b2;--g-bg:#1f3029;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#161513;--card:#1f1d1a;--ink:#ece7dc;--muted:#a39b8c;--rule:#3a372f;--p:#e0907d;--p-bg:#3a2520;--g:#8fc7b2;--g-bg:#1f3029;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:820px;margin:0 auto;padding-block:32px 72px}
+a.back{font-size:13px;color:var(--muted)}
+h1{font-family:var(--display);font-size:26px;margin:8px 0 6px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px;max-width:68ch}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 18px}
+button{font:inherit;font-size:13px;color:var(--paper);background:var(--ink);border:1px solid var(--ink);border-radius:6px;padding:6px 14px;cursor:pointer}
+button.ghost{background:var(--card);color:var(--ink);border-color:var(--rule)}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.list{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;min-width:0}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.id{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+.name{font-family:var(--display);font-size:17px;font-weight:700}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:0 9px}
+.tag.req{background:var(--p-bg);color:var(--p)}.tag.rec{background:var(--g-bg);color:var(--g)}
+.act{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.stat{font-size:12px;color:var(--muted)}
+details{margin-top:8px}
+summary{font-size:13px;color:var(--muted);cursor:pointer}
+pre{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font-size:12px;background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px;margin:8px 0 0;max-height:360px;overflow:auto}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">← 연성회 허브</a>
+<h1>지류 단서 프롬프트</h1>
+<p class="sub">필수 5건과 권장 6건입니다. 「프롬프트 복사」를 누르면 기본 지침과 그 단서의 정본 정보가 함께 복사되어 ChatGPT 등 AI에 바로 붙여 넣을 수 있습니다. 기준: 정본 부르릉_v5.7.1.md 및 단서 검토 문서.</p>
+<div class="bar"><button id="base" class="ghost" type="button">기본 지침만 복사</button><span class="stat" id="st"></span></div>
+<div class="list" id="list"></div>
+</main>
+<script>
+const BASE = `당신은 1인 추리게임 「연성회 기자 실종사건」의 지류(종이 단서) 작가입니다.
+플레이어는 실종된 일간초록불 기자 박수철의 자료를 실물로 손에 쥐고 사건을 파악합니다. 박수철은 서지혜의 남편입니다.
+
+[절대 규칙]
+1. 범인은 한상훈 한 명입니다. 단서 안에서 범인 이름이나 사건 전모를 설명하는 문장을 쓰지 마십시오.
+2. 박수철은 범인을 모릅니다. 그의 기록에 정답 요약, 범인 이름, 사건의 전모를 넣지 마십시오. 질문과 미해결 의문 중심으로 씁니다.
+3. 박수철의 자료는 감금되기 전에 모은 것만 담습니다. 감금 이후의 내용은 쓰지 않습니다.
+4. 인계자(편집국이나 다른 기자가 자료를 건넨 사람)를 만들지 마십시오. 입수 경위는 요청에 명시된 것만 씁니다.
+5. 이정호의 단정은 그의 말과 태도로만 드러냅니다. 그의 판단을 근거 있는 사실처럼 쓰지 마십시오.
+6. 계정 ID·비밀번호·인증 코드·약제 중량·날짜처럼 정본에서 아직 정하지 않은 값은 실제 숫자를 지어내지 말고 [값: 미정]으로 남깁니다. 요청에 값이 주어지면 그대로 씁니다.
+7. 약제 대장과 포스트잇의 수치는 서로 정확히 맞아야 합니다. 맞지 않으면 어디가 틀렸는지 알려 주십시오.
+8. 실제 존재하는 기관·회사·인물 이름을 쓰지 마십시오. 연성회와 등장인물만 사용합니다.
+9. 정본에 없는 설정을 새로 만들지 마십시오. 필요하면 [확인 필요]로 표시합니다.
+
+[문체와 형태]
+- 실제 종이 자료처럼 짧고 건조하게 씁니다. 손글씨, 메모, 여백 낙서, 접힌 자국처럼 물건의 질감이 드러나는 묘사를 넣습니다.
+- 사실과 추정을 구분하는 표현을 씁니다("확인함", "추정", "~인 것 같다").
+- 설명문 투로 쓰지 않습니다. 플레이어가 스스로 해석해야 합니다.
+
+[출력 형식]
+1. 단서 본문 (인쇄할 텍스트 그대로)
+2. 물건 형태 (종이 종류, 크기, 손글씨/활자 여부, 낙서·접힘·얼룩 등 연출)
+3. 이 단서가 플레이어에게 주는 정보 (한 줄)
+4. 제작자가 채워야 하는 미정 값 목록
+5. 다른 단서와 모순될 수 있는 부분 (있으면 목록으로)`;
+
+const CLUES = [
+{id:"P11",name:"박수철 명함",cls:"필수",
+ feel:"포털에 들어가기 전에 손에 있어야 하는 유일한 물건입니다. 뒷면 PW를 보고 직접 입력하는 첫 조작이 몰입의 시작입니다.",
+ src:"인계 경위는 미정(4.9). 후배 기자가 찾아 나선다는 이유만 확정했습니다(t19 B). 인계자는 만들지 않습니다.",
+ vals:"포털 ID·PW 등 계정값 [값: 미정], 명함 인계 경위 [미정]"},
+{id:"P07",name:"박수철 취재노트",cls:"필수",
+ feel:"박수철의 부재와 시선을 전하는 핵심입니다. 손글씨, 사실·추정 구분, 여백 메모가 인물감을 만듭니다. 박수철 PC 없음(CORE-42)과도 맞습니다.",
+ src:"박수철은 범인을 모르므로 정답 요약을 쓰지 않고 질문과 미해결 의문 중심으로 씁니다. 감금 전 수집분만 담습니다.",
+ vals:"분량 상한은 제작 때 정함 [미정]"},
+{id:"P13",name:"김병철 재고 포스트잇",cls:"필수",
+ feel:"손메모, 불규칙한 크기, 접착 흔적이 업무 흔적의 설득력을 만듭니다. 활자로 바꾸면 꾸민 자료처럼 보입니다. P05 대장과 겹쳐 놓는 대조가 핵심입니다.",
+ src:"박수철이 약제를 알았는지(4.9)와 충돌할 수 있습니다. 의미를 모른 채 확보한 미분류 조각으로 설계합니다(6-1 A).",
+ vals:"약제 중량·날짜 [값: 미정, P05 대장과 일치해야 함], 성분·재배합 진행 [미정]"},
+{id:"P14",name:"서지혜 현장 메모",cls:"필수",
+ feel:"짧은 손글씨 한 줄이며 형태 자체가 긴박함을 전합니다. 활자로 바꾸면 효과가 사라집니다.",
+ src:"박수철이 감금 전에 연성회 안에서 발견해야 합니다. 발견 장면은 미정입니다.",
+ vals:"메모 문구 [미정], 발견 장면 [미정]"},
+{id:"N-01",name:"인증 코드 조각 (u04 C)",cls:"필수",
+ feel:"지류에서 웹 보관함으로 넘어가는 열쇠입니다. 물건을 들고 입력하는 전환의 순간이 후반의 무게를 만듭니다.",
+ src:"코드를 초반부터 갖고 있으면 후반 열람 경계(s05)가 깨질 수 있습니다. 웹 진행 조건과 분실 시 안내를 함께 둡니다(6-4 A).",
+ vals:"인증 코드 값 [값: 미정, 계정값과 함께 정함]"},
+{id:"P05",name:"약제 반출·폐기 대장 사본",cls:"권장",
+ feel:"표 형식 장부입니다. 포스트잇과 한 책상에 나란히 놓고 숫자를 맞춰 보는 조작이 핵심이며, 웹이면 스크롤과 창 전환 부담이 생깁니다.",
+ src:"박수철이 약제를 의도해 복사했다고 보이지 않게, 일반 물품 대장의 한 줄로 설계합니다(6-1 A).",
+ vals:"중량·날짜 [값: 미정, P13 포스트잇과 일치해야 함]"},
+{id:"P08-a",name:"서지혜 심부름 기록",cls:"권장",
+ feel:"아내의 수첩이나 메모라면 입수 경로가 가장 자연스럽고 정서 몰입도 큽니다.",
+ src:"형태 미정(수첩 또는 연성회 행정 기록). 행정 기록이면 웹 이관도 가능합니다.",
+ vals:"형태 [미정: 수첩 또는 행정 기록]"},
+{id:"P08-b",name:"박수철 수신 문자 사본 (귀가 예고)",cls:"권장",
+ feel:"박수철이 노트에 붙여 둔 출력물이면 그의 정리 흔적이 생깁니다. 재연락 기록과의 시각 대조가 핵심입니다.",
+ src:"폰 스크린샷이 아닙니다(정본). 재연락 문자(W10)와 매체·입수 경로를 맞춰야 합니다(6-3, 9.3-22). 서지혜 폰은 회수되지 않았습니다.",
+ vals:"발신·수신 시각 [값: 미정, W10과 대조], 매체 [미정]"},
+{id:"P01",name:"주보·교단 소개",cls:"권장",
+ feel:"신도에게 실제 배포되는 인쇄물이라 세계 안 필연성이 있습니다. 사진으로 인물 얼굴과 역할을 익히는 초반 도입에 유리합니다.",
+ src:"홈페이지(W02)와 내용이 겹치지 않게, 지류는 주간 일정·소식, 웹은 상시 소개로 나눕니다.",
+ vals:"없음"},
+{id:"P02",name:"본관·생활동 도면",cls:"권장",
+ feel:"기도실·상담실 위치와 동선 대조에는 펼친 도면이 유리합니다. 확대와 메모도 가능합니다.",
+ src:"도면 검증이 끝나지 않았습니다(정본 13.2). 마지막에 제작합니다. 잠입 중 얻은 안내도로 설명할 수 있습니다. 2026-11-25 도면 PDF 3종은 Drive에 있으나 정본에는 아직 등록되지 않았습니다.",
+ vals:"검증 완료 여부 [확인 필요: 정본 13.2]"},
+{id:"P10",name:"이정호 수기 일지·메모",cls:"권장",
+ feel:"수기이므로 개인 기도일지(웹, 본인 전용)와 권한 충돌이 없고, 약제 집착이 필체로 전해집니다.",
+ src:"정본 기능란의 '박수철 의심'은 '이정호의 단정'으로만 표기합니다(6-2 B). 입수 경로가 필요합니다.",
+ vals:"입수 경로 [미정]"}
+];
+
+function promptFor(c){
+  return BASE + "\n\n[요청 단서]\nID: " + c.id +
+    "\n이름: " + c.name +
+    "\n판정: " + c.cls +
+    "\n몰입·플레이 근거: " + c.feel +
+    "\n입수 경로·시점: " + c.src +
+    "\n미정 값(지정된 값이 없으면 [값: 미정] 형태로 둘 것): " + c.vals + "\n";
+}
+
+function ok(b){b.textContent="복사됨";setTimeout(()=>{b.textContent=b.dataset.label},1500)}
+function fail(b){b.textContent="복사 실패";setTimeout(()=>{b.textContent=b.dataset.label},1500)}
+async function copy(text,b){
+  try{await navigator.clipboard.writeText(text);ok(b);return}catch(e){}
+  try{
+    const t=document.createElement("textarea");t.value=text;t.style.position="fixed";t.style.opacity="0";
+    document.body.appendChild(t);t.select();const r=document.execCommand("copy");t.remove();
+    r?ok(b):fail(b);
+  }catch(e){fail(b)}
+}
+
+const list=document.getElementById("list");
+CLUES.forEach(c=>{
+  const card=document.createElement("article");card.className="card";
+  const top=document.createElement("div");top.className="top";
+  const id=document.createElement("span");id.className="id";id.textContent=c.id;
+  const nm=document.createElement("span");nm.className="name";nm.textContent=c.name;
+  const tg=document.createElement("span");tg.className="tag "+(c.cls==="필수"?"req":"rec");tg.textContent=c.cls;
+  top.append(id,nm,tg);
+  const act=document.createElement("div");act.className="act";
+  const btn=document.createElement("button");btn.type="button";btn.dataset.label="프롬프트 복사";btn.textContent="프롬프트 복사";
+  btn.addEventListener("click",()=>copy(promptFor(c),btn));
+  const note=document.createElement("span");note.className="stat";note.textContent="미정 값: "+c.vals;
+  act.append(btn,note);
+  const det=document.createElement("details");
+  const sm=document.createElement("summary");sm.textContent="프롬프트 미리보기";
+  const pre=document.createElement("pre");pre.textContent=promptFor(c);
+  det.append(sm,pre);
+  card.append(top,act,det);list.append(card);
+});
+
+const bb=document.getElementById("base");bb.dataset.label="기본 지침만 복사";
+bb.addEventListener("click",()=>copy(BASE,bb));
+</script>
+</body>
+</html>
