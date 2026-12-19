@@ -89,3 +89,33 @@ pre.mail { white-space: pre-wrap; background: #fafbfb; border: 1px solid var(--l
 @media (max-width: 900px) {
   .pbody { grid-template-columns: 1fr; }
 }
+
+/* --- 서고 (사건 파일이 책장에 꽂힌 최상위 화면) --- */
+body { background: #2b2420; }
+.view { margin-top: 48px; }
+.shelf-wrap { padding-top: 24px; }
+.shelf { display: flex; align-items: flex-end; justify-content: center; gap: 6px; min-height: 340px; padding: 0 24px; }
+.shelf-board { height: 18px; margin: 0 -40px; background: linear-gradient(#5a4636, #3f3026); border-radius: 2px; box-shadow: 0 6px 12px rgba(0,0,0,.4); }
+.spine { display: flex; align-items: center; justify-content: center; width: 58px; padding: 14px 6px; border-radius: 3px 3px 0 0;
+  color: #f1e9dc; text-decoration: none; box-shadow: inset -3px 0 0 rgba(0,0,0,.25); transition: transform .15s ease; }
+.spine > span { writing-mode: vertical-rl; font-size: 14px; letter-spacing: .08em; white-space: nowrap; }
+.spine-tall { height: 330px; } .spine-mid { height: 280px; } .spine-short { height: 230px; }
+.spine-main { background: #6d2f2a; }
+.spine-a { background: #3e4b3f; } .spine-b { background: #4a4a57; } .spine-c { background: #5b4b2f; }
+.spine-d { background: #2f3f4f; } .spine-e { background: #574040; }
+a.spine:hover { transform: translateY(-8px); }
+.spine.locked { opacity: .55; cursor: default; }
+
+/* --- 사건 파일 --- */
+.case { max-width: 560px; margin: 24px auto; }
+.case-tab { display: inline-block; background: #e9dcc1; color: #4a3b2a; font-size: 13px; padding: 6px 16px; border-radius: 6px 6px 0 0; }
+.case-body { background: #f6efdf; color: #2a2118; border-radius: 0 6px 6px 6px; padding: 28px; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+.case-body h1 { font-size: 22px; margin: 0 0 8px; }
+.case-body .sub { color: #6b5a46; }
+.case-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+.case-btn { display: block; text-align: center; padding: 12px 16px; background: #2a2118; color: #f6efdf; border-radius: 4px; text-decoration: none; }
+.case-btn:hover { background: #4a3b2a; }
+.case-back { text-align: center; margin-top: 16px; }
+.case-back a { color: #e9dcc1; }
+html:has(.shelf-wrap) { background: #2b2420; min-height: 100%; }
+.view:has(.shelf-wrap) { margin-top: 0; max-width: none; padding: 0; min-height: 100vh; }

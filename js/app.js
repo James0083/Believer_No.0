@@ -11,48 +11,50 @@ const CONFIG = {
 
 const MISSING = '[값: 미정]';
 const view = document.getElementById('view');
-const nav = document.getElementById('nav');
-
-// 최상위 사이트 nav (포털 내부 메뉴와 분리)
-const NAV = [
-  ['#/', '사이문'],
-  ['#/portal', '포털 「사이문」'],
-  ['#/home', '연성회 홈페이지'],
-  ['#/vault', '후반 보관함'],
-  ['#/help', '도움말'],
-];
-
-function setNav(hash) {
-  nav.innerHTML = NAV.map(([h, label]) => {
-    const on = hash === h || (h !== '#/' && hash.startsWith(h)) ? ' class="on"' : '';
-    return `<a href="${h}"${on}>${label}</a>`;
-  }).join('');
-}
 
 function panel(html) { return `<section class="panel">${html}</section>`; }
 function placeholder(text) { return `<div class="placeholder">${text}</div>`; }
 
-// --- 사이문 최상위 (디자인 캔버스 「사이문 SAIMUN 최상위 사이트 기획·디자인」 기준) ---
+// --- 사이문 최상위: 서고 (사건 파일이 책장에 꽂혀 있는 화면) ---
+// 연성회 사건만 열 수 있습니다. 나머지 책등은 내용이 정해지지 않아 잠가 둡니다.
+const SHELF = [
+  { title: '《연성회 기자 실종사건》', href: '#/case/yeonseong', tone: 'main', h: 'tall' },
+  { title: MISSING, href: null, tone: 'a', h: 'mid' },
+  { title: MISSING, href: null, tone: 'b', h: 'short' },
+  { title: MISSING, href: null, tone: 'c', h: 'tall' },
+  { title: MISSING, href: null, tone: 'd', h: 'mid' },
+  { title: MISSING, href: null, tone: 'e', h: 'short' },
+];
+
 function pageTop() {
+  const spines = SHELF.map((s) => {
+    const cls = `spine spine-${s.tone} spine-${s.h}${s.href ? '' : ' locked'}`;
+    return s.href
+      ? `<a class="${cls}" href="${s.href}"><span>${s.title}</span></a>`
+      : `<span class="${cls}" aria-disabled="true"><span>${s.title}</span></span>`;
+  }).join('');
   return `
-    <section class="hero">
-      <div class="eyebrow">사이문 SAIMUN</div>
-      <div class="title">아직 풀리지 않은 사건의 기록을 엽니다.</div>
-      <div class="theme-card">
-        <div class="theme-name">《연성회 기자 실종사건》</div>
-        <div class="sub">플레이 테마 · 첫 작품</div>
-        <a class="theme-go" href="#/theme/yeonseong">테마 열기</a>
-      </div>
-      <p class="sub" style="margin-top:20px;">첫 화면 문구의 위치와 테마 선택 구성은 제작 단계에서 정합니다 (9.3-23).</p>
+    <section class="shelf-wrap" aria-label="서고">
+      <div class="shelf">${spines}</div>
+      <div class="shelf-board"></div>
     </section>`;
 }
 
-function pageTheme() {
-  return panel(`
-    <h1>《연성회 기자 실종사건》</h1>
-    <p class="sub">해당 하위 페이지에서 포털 「사이문」을 엽니다.</p>
-    <p><a href="#/portal">포털 「사이문」 열기</a></p>
-    <p class="sub">명함에 적힌 주소가 가리키는 곳과 포털을 여는 방식은 미정입니다 (9.3-23).</p>`);
+// --- 사건 파일: 포털과 홈페이지를 각각 새 브라우저 창에서 엽니다 ---
+function pageCase() {
+  return `
+    <section class="case">
+      <div class="case-tab">사건 파일</div>
+      <div class="case-body">
+        <h1>《연성회 기자 실종사건》</h1>
+        <p class="sub">사건 번호 ${MISSING}</p>
+        <div class="case-actions">
+          <a class="case-btn" href="index.html#/portal" target="_blank" rel="noopener">포털 「사이문」 열기</a>
+          <a class="case-btn" href="index.html#/home" target="_blank" rel="noopener">연성회 홈페이지 열기</a>
+        </div>
+      </div>
+      <p class="case-back"><a href="#/">서고로 돌아가기</a></p>
+    </section>`;
 }
 
 // --- 포털 「사이문」 (네이버형 레이아웃을 벤치마킹. 로고·브랜드 색은 사용하지 않음) ---
@@ -82,7 +84,7 @@ function pagePortal() {
           <input type="password" id="portal-pw" placeholder="명함 뒷면 PW" autocomplete="off" />
           <button type="submit" class="wide">로그인</button>
         </form>
-        <div class="msg" id="portal-msg">포털 ID·PW ${MISSING} — 명함 주소와의 연결은 9.3-23에서 정합니다.</div>
+        <div class="msg" id="portal-msg">포털 ID·PW ${MISSING}</div>
       </section>`;
   }
   return pagePortalHome();
@@ -163,12 +165,12 @@ function pageMembers() {
   if (!CONFIG.lotusNumber) {
     return panel(`
       <h1>신도 로그인</h1>
-      <p class="sub">아이디 형식: lotus + 신도명부 번호 (CORE-48)</p>
+      <p class="sub">아이디 형식: lotus + 신도명부 번호</p>
       <form class="inline" id="lotus-form">
         <input type="text" id="lotus-id" placeholder="lotus" autocomplete="off" />
         <button type="submit">로그인</button>
       </form>
-      <div class="msg">신도 아이디 값 ${MISSING} — 명부 번호 자릿수 미정 (o09).</div>`);
+      <div class="msg">신도 아이디 값 ${MISSING}</div>`);
   }
   return panel(`<h1>신도명부</h1>${placeholder('W03 본문 제작 대기 — 접근 권한 설계 후 작성합니다.')}`);
 }
@@ -209,12 +211,12 @@ function pageVault() {
   if (!CONFIG.vaultCode) {
     return panel(`
       <h1>보관함</h1>
-      <p class="sub">인증 코드를 입력합니다. 코드는 미분류자료 조각에 있습니다.</p>
+      <p class="sub">인증 코드를 입력합니다.</p>
       <form class="inline" id="vault-form">
         <input type="text" id="vault-code" placeholder="인증 코드" autocomplete="off" />
         <button type="submit">확인</button>
       </form>
-      <div class="msg">인증 코드 ${MISSING} — u04 C, N-01.</div>`);
+      <div class="msg">인증 코드 ${MISSING}</div>`);
   }
   return panel(`<h1>보관함</h1><p class="lock">열람 목록은 진행 조건을 모두 만족하면 열립니다.</p>`);
 }
@@ -234,7 +236,7 @@ function pageDiary() {
   return panel(`
     <h1>기도일지</h1>
     <p class="lock">본인 계정으로만 열람할 수 있습니다.</p>
-    ${placeholder(`계정 ${MISSING} · 비밀번호 ${MISSING} · W07 본문 제작 대기`)}`);
+    ${placeholder(`계정 ${MISSING} · 비밀번호 ${MISSING}`)}`);
 }
 
 // --- 도움말 (3단계, 정답 자동 제공 없음 — 8.6, f04 B) ---
@@ -246,15 +248,15 @@ function pageHelp() {
       <button class="ghost" disabled>1단계 · 어느 자료를 볼지</button>
       <button class="ghost" disabled>2단계 · 무엇을 대조할지</button>
       <button class="ghost" disabled>3단계 · 해석의 방향</button>
-    </div>
-    <p class="sub" style="margin-top:12px;">보조 장치 문구는 제작 단계에서 작성합니다 (8.6).</p>`);
+    </div>`);
 }
 
 // --- 라우팅 ---
 // W11(이정호 약제 요구 메시지)은 현재 제외 (작가용 미채택 초안, 추후 제작). 라우트 없음.
 const ROUTES = [
   [/^#?\/?$/, pageTop],
-  [/^#\/theme\/yeonseong$/, pageTheme],
+  [/^#\/case\/yeonseong$/, pageCase],
+  [/^#\/theme\/yeonseong$/, pageCase],
   [/^#\/portal$/, pagePortal, bindPortal],
   [/^#\/portal\/home$/, pagePortalHome],
   [/^#\/portal\/mail\/(w01)$/, (m) => pageClue(m[1])],
@@ -271,7 +273,6 @@ const ROUTES = [
 
 function render() {
   const hash = location.hash || '#/';
-  setNav(hash);
   view.classList.toggle('wide', hash.startsWith('#/portal'));
   for (const [re, fn, after] of ROUTES) {
     const m = hash.match(re);
