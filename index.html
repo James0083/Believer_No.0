@@ -1,42 +1,22 @@
 <!doctype html>
+<!-- 웹 단서 셸 (제작지침 3.1·3.2, 정본 8.1·8.5.2 기준). 내부 제작 문서이며 공개 배포 대상이 아닙니다. -->
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>신도 0번 (가제) — 웹 플레이 프로토타입</title>
-<link rel="stylesheet" href="styles/main.css" />
+<title>사이문 SAIMUN</title>
+<link rel="stylesheet" href="css/site.css" />
 </head>
 <body>
+<header class="topbar">
+  <a href="#/" class="brand">사이문 SAIMUN</a>
+  <nav class="nav" id="nav"></nav>
+</header>
 
-<div id="boot-screen">
-  <div class="boot-logo">OS</div>
-  <div class="boot-computer-label" style="font-size:13px;color:#8fa0a6;"></div>
-  <div class="boot-progress"><div class="boot-progress-bar"></div></div>
-</div>
+<main id="view" class="view" aria-live="polite"></main>
 
-<div id="login-screen" style="display:none;">
-  <div class="login-card">
-    <div class="avatar-circle"><img class="login-avatar-img" alt="" style="width:100%;height:100%;object-fit:cover;" /></div>
-    <div class="login-account-name" style="font-size:14px;"></div>
-    <input type="password" id="login-pw" placeholder="암호 (영문)" autocomplete="off" autocapitalize="off" spellcheck="false" />
-    <button id="login-btn">로그인</button>
-    <div class="login-error" id="login-pw-error"></div>
-  </div>
-</div>
+<footer class="foot">제작 | 사이문 · 도메인 [값: 미정]</footer>
 
-<div id="desktop">
-  <div class="desktop-icons" id="desktop-icons"></div>
-  <div id="windows-layer"></div>
-  <div id="taskbar">
-    <button id="start-btn">☰ 시작</button>
-    <div id="taskbar-windows"></div>
-    <div id="tray">
-      <button id="reset-save-btn" title="저장 초기화" style="border:none;background:none;color:var(--text-secondary);cursor:pointer;">초기화</button>
-      <span id="tray-clock"></span>
-    </div>
-  </div>
-</div>
-
-<script type="module" src="src/main.js"></script>
+<script src="js/app.js" defer></script>
 </body>
 </html>

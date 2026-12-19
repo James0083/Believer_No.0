@@ -1,0 +1,91 @@
+/* 웹 단서 셸 스타일. 실제 웹 화면처럼 건조하게 유지합니다 (제작지침 6). */
+:root {
+  --bg: #f4f5f6;
+  --panel: #ffffff;
+  --line: #d6dadd;
+  --text: #1d2327;
+  --sub: #5d6870;
+  --accent: #2c4a5a;
+  --warn: #7a4a00;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; font-size: 15px; line-height: 1.6; }
+a { color: var(--accent); }
+
+.topbar { display: flex; align-items: center; gap: 24px; padding: 12px 20px;
+  background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { font-weight: 700; color: var(--text); text-decoration: none; letter-spacing: .04em; }
+.nav { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; }
+.nav a { color: var(--sub); text-decoration: none; }
+.nav a.on { color: var(--accent); font-weight: 600; }
+
+.view { max-width: 880px; margin: 32px auto; padding: 0 20px; min-height: 60vh; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 24px; margin-bottom: 16px; }
+.panel h1 { font-size: 20px; margin: 0 0 12px; }
+.panel h2 { font-size: 16px; margin: 0 0 8px; }
+.sub { color: var(--sub); font-size: 13px; }
+
+.hero { text-align: center; padding: 56px 24px; }
+.hero .eyebrow { color: var(--sub); font-size: 14px; }
+.hero .title { font-size: 22px; margin: 16px 0 28px; }
+
+form.inline { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+input[type=password], input[type=text] { padding: 9px 12px; border: 1px solid var(--line); border-radius: 4px; min-width: 240px; font-size: 15px; }
+button { padding: 9px 16px; border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 4px; cursor: pointer; font-size: 15px; }
+button.ghost { background: #fff; color: var(--accent); }
+.msg { min-height: 1.6em; margin-top: 10px; color: var(--warn); font-size: 14px; }
+
+.placeholder { border: 1px dashed #b6bec4; background: #fafbfb; color: var(--sub); padding: 16px; border-radius: 4px; font-size: 14px; }
+
+.mail-list { list-style: none; padding: 0; margin: 0; }
+.mail-list li { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.mail-list li:last-child { border-bottom: none; }
+.mail-meta { color: var(--sub); font-size: 13px; }
+pre.mail { white-space: pre-wrap; background: #fafbfb; border: 1px solid var(--line); border-radius: 4px; padding: 16px; font-family: inherit; font-size: 14px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.cards a { display: block; padding: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; text-decoration: none; color: var(--text); }
+.cards a .sub { display: block; margin-top: 4px; }
+
+.lock { color: var(--sub); font-size: 14px; }
+.hint-steps { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.foot { text-align: center; color: var(--sub); font-size: 12px; padding: 24px; }
+
+@media (max-width: 600px) {
+  .view { margin: 16px auto; }
+  input[type=password], input[type=text] { min-width: 0; width: 100%; }
+}
+
+/* --- 최상위 사이트 (디자인 캔버스 기준) --- */
+.hero .theme-card { display: inline-flex; flex-direction: column; align-items: center; gap: 8px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 28px 36px; margin-top: 24px; }
+.hero .theme-name { font-size: 18px; font-weight: 600; color: var(--accent); }
+.hero .theme-go { margin-top: 8px; padding: 9px 18px; background: var(--accent); color: #fff; border-radius: 4px; text-decoration: none; }
+
+/* --- 포털 「사이문」 (네이버형 레이아웃 벤치마킹, 자체 색·로고) --- */
+.view.wide { max-width: 1180px; }
+.pheader { display: flex; align-items: center; gap: 16px; padding: 12px 16px; background: #fff; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 12px; }
+.plogo { font-weight: 800; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.psearch { flex: 1; display: flex; gap: 6px; max-width: 520px; }
+.psearch input { flex: 1; min-width: 0; padding: 8px 12px; border: 1px solid #2c4a5a; border-radius: 4px; font-size: 14px; }
+.psearch button.ghost { background: #fff; color: var(--accent); border-color: var(--accent); }
+.plogout { margin-left: auto; color: var(--sub); font-size: 13px; text-decoration: none; }
+.plogin { max-width: 380px; margin: 40px auto; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 28px; }
+.plogin h1 { font-size: 20px; margin: 0 0 6px; }
+.pform { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+.fieldlabel { font-size: 13px; color: var(--sub); margin-top: 8px; }
+.pform input { padding: 10px 12px; border: 1px solid var(--line); border-radius: 4px; font-size: 15px; }
+.pform button.wide { margin-top: 12px; width: 100%; padding: 11px; }
+.pbody { display: grid; grid-template-columns: 180px minmax(0, 1fr) 260px; gap: 12px; align-items: start; }
+.pmenu, .pmain, .paside { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+.pmenu { display: flex; flex-direction: column; gap: 4px; }
+.pmenu a { padding: 8px 10px; border-radius: 4px; color: var(--sub); text-decoration: none; font-size: 14px; }
+.pmenu a.on { background: #e7eef1; color: var(--accent); font-weight: 600; }
+.pmain h2, .paside h2 { font-size: 15px; margin: 0 0 10px; }
+.pmain a { color: var(--text); text-decoration: none; }
+.pmain a:hover { text-decoration: underline; }
+@media (max-width: 900px) {
+  .pbody { grid-template-columns: 1fr; }
+}
