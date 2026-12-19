@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 84" role="img" aria-label="연성회 로고">
+  <defs><clipPath id="c"><rect x="0" y="0" width="120" height="46"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <circle cx="60" cy="46" r="22" fill="#f0a24a"/>
+    <g stroke="#f0a24a" stroke-width="3" stroke-linecap="round">
+      <path d="M60 14v-8M36 22l-6-6M84 22l6-6M24 40h-8M96 40h8"/>
+    </g>
+  </g>
+  <g fill="#e58aa5">
+    <path d="M60 78C48 70 46 58 60 48c14 10 12 22 0 30z"/>
+    <path d="M58 78C44 76 32 66 34 54c14 0 24 8 24 24z" fill="#ee9fb7"/>
+    <path d="M62 78C76 76 88 66 86 54c-14 0-24 8-24 24z" fill="#ee9fb7"/>
+    <path d="M52 80C36 82 22 74 20 64c14-2 28 4 32 16z" fill="#f5b7c8"/>
+    <path d="M68 80c16 2 30-6 32-16-14-2-28 4-32 16z" fill="#f5b7c8"/>
+  </g>
+</svg>

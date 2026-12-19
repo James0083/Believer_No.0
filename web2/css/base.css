@@ -1,0 +1,33 @@
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",system-ui,sans-serif;line-height:1.65;font-size:16px;word-break:keep-all;overflow-wrap:anywhere}
+img,svg{max-width:100%}
+h1,h2,h3,p,ul,ol,dl,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+table{border-collapse:collapse;width:100%}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:.5rem;top:-3rem;background:#fff;color:#000;padding:.5rem .8rem;z-index:100;border-radius:4px}
+.skip:focus{top:.5rem}
+:focus-visible{outline:3px solid #f2b457;outline-offset:2px}
+#stage:focus{outline:none}
+.ext{display:inline-block;margin-left:.35em;padding:0 .4em;font-size:.72em;border:1px solid currentColor;border-radius:3px;line-height:1.5;vertical-align:.1em;opacity:.8}
+.pending{font-style:normal}
+.tbd{display:inline-block;padding:0 .35em;border-radius:3px;background:rgba(128,128,128,.16);font-size:.92em}
+.field{display:grid;gap:.3rem;margin-bottom:1rem}
+.field label{font-size:.88rem;font-weight:600}
+.field input{padding:.65rem .75rem;border:1px solid #8a8a8a;border-radius:6px;background:#fff;color:#111;width:100%}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1.1rem;border-radius:8px;border:1px solid transparent;text-decoration:none;font-weight:600;background:#222;color:#fff}
+.msg{min-height:1.4em;font-size:.9rem}
+dialog#help{border:0;border-radius:12px;padding:0;max-width:min(30rem,calc(100vw - 2rem));width:100%;background:#fffdf8;color:#1d1b18;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog#help::backdrop{background:rgba(10,12,18,.55)}
+.help-in{padding:1.4rem}
+.help-in h2{font-size:1.1rem;margin-bottom:.8rem}
+.help-steps{display:grid;gap:.6rem;margin:1rem 0}
+.help-steps button{text-align:left;padding:.7rem .9rem;border:1px solid #bbb;border-radius:8px;background:#fff}
+.help-steps button[aria-disabled="true"]{opacity:.5}
+.help-out{min-height:3.2em;padding:.8rem .9rem;background:#f3efe6;border-radius:8px;font-size:.95rem}
+.help-fab{position:fixed;right:1rem;bottom:1rem;z-index:50;padding:.6rem .95rem;border-radius:999px;border:1px solid rgba(0,0,0,.25);background:#fff;color:#222;box-shadow:0 4px 14px rgba(0,0,0,.2);font-weight:600}

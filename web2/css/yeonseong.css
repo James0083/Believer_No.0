@@ -1,0 +1,57 @@
+[data-site="yeonseong"]{--sun:#e8873a;--sun2:#f6c177;--lotus:#d8708f;--cream:#fff8ec;--brown:#3d2e26;--leaf:#6f8a5e;background:var(--cream);color:var(--brown);min-height:100vh;font-size:1.02rem}
+[data-site="yeonseong"] .serif,[data-site="yeonseong"] h1,[data-site="yeonseong"] h2{font-family:"Nanum Myeongjo","Noto Serif KR","AppleMyungjo","Batang",serif}
+.y-head{background:#fff;border-bottom:3px solid var(--sun2)}
+.y-head-in{max-width:62rem;margin:0 auto;padding:.8rem clamp(1rem,4vw,2rem);display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;justify-content:space-between}
+.y-logo{display:flex;align-items:center;gap:.7rem;text-decoration:none}
+.y-logo img{width:3.4rem;height:auto}
+.y-logo b{display:block;font-size:1.35rem;font-family:"Nanum Myeongjo","Noto Serif KR","AppleMyungjo",serif;letter-spacing:.15em}
+.y-logo small{display:block;color:#8a6f5d;font-size:.78rem;letter-spacing:.2em}
+.y-nav{display:flex;gap:.2rem .3rem;flex-wrap:wrap}
+.y-nav a{padding:.45rem .8rem;border-radius:999px;text-decoration:none;font-weight:600;font-size:.95rem}
+.y-nav a:hover{background:#fdebd0}
+.y-nav a[aria-current="page"]{background:var(--sun);color:#fff}
+.y-nav a.member{border:1.5px solid var(--lotus);color:#a64566}
+.y-hero{background:linear-gradient(180deg,#ffe9c4 0,#fff1d8 55%,var(--cream) 100%);text-align:center;padding:3.5rem 1rem 3rem}
+.y-hero img{width:min(11rem,50vw);height:auto;margin-bottom:1rem}
+.y-hero h1{font-size:clamp(1.5rem,4.5vw,2.2rem);line-height:1.5;max-width:30rem;margin:0 auto .8rem;font-weight:700}
+.y-hero p{color:#7a5f4d;max-width:30rem;margin:0 auto}
+.y-main{max-width:50rem;margin:0 auto;padding:2.2rem clamp(1rem,4vw,2rem) 4rem}
+.y-main h1{font-size:1.8rem;margin-bottom:1rem}
+.y-main h2{font-size:1.2rem;margin:2rem 0 .6rem;color:#8a4a22}
+.y-main p{margin-bottom:.9rem}
+.y-quote{margin:1.5rem 0;padding:1.2rem 1.4rem;border-left:5px solid var(--sun);background:#fff;border-radius:0 12px 12px 0;font-family:"Nanum Myeongjo","Noto Serif KR","AppleMyungjo",serif;font-size:1.1rem;line-height:1.9}
+.y-tiles{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));margin-top:1.5rem}
+.y-tile{background:#fff;border:1px solid #f0dcc0;border-radius:14px;padding:1.1rem;text-decoration:none;display:block}
+.y-tile:hover{border-color:var(--sun);box-shadow:0 6px 18px rgba(232,135,58,.15)}
+.y-tile b{display:block;margin-bottom:.2rem}
+.y-tile span{color:#8a6f5d;font-size:.9rem}
+.y-table{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #f0dcc0}
+.y-table th,.y-table td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid #f4e6d0;vertical-align:top}
+.y-table th{background:#fdebd0;font-size:.88rem}
+.y-table tr:last-child td{border-bottom:0}
+.y-list li{padding:.75rem 0;border-bottom:1px dashed #e9d3b5}
+.y-list li b{margin-right:.5rem}
+.y-box{background:#fff;border:1px solid #f0dcc0;border-radius:12px;padding:1.1rem 1.2rem;margin:1rem 0}
+.y-box .field input{border-color:#cdb08d}
+.y-box .btn{background:var(--sun)}
+.y-box.locked{background:#f3ece0;border-style:dashed}
+.sched{font-family:inherit;white-space:pre-wrap;background:#fffdf6;border:1px solid #ead9bb;border-radius:8px;padding:1rem;line-height:1.8}
+.msg-card{background:#fff;border:1px solid #f0dcc0;border-radius:12px;padding:1rem 1.1rem;margin:1rem 0}
+.msg-card .meta{font-size:.85rem;color:#8a6f5d;margin-bottom:.4rem}
+.msg-card blockquote{margin:0;font-size:1.02rem}
+.player{display:flex;align-items:center;gap:.8rem;background:#fff;border:1px solid #f0dcc0;border-radius:999px;padding:.5rem .8rem}
+.player button{width:2.4rem;height:2.4rem;border-radius:50%;border:0;background:#c7b9a4;color:#fff}
+.player .bar{flex:1;height:.4rem;background:#f1e4cf;border-radius:3px}
+.tabs{display:flex;gap:.5rem;margin:1rem 0;flex-wrap:wrap}
+.tabs button{padding:.5rem .9rem;border:1px solid #cdb08d;background:#fff;border-radius:999px}
+.tabs button[aria-selected="true"]{background:var(--sun);color:#fff;border-color:var(--sun)}
+.checklist li{padding:.3rem 0}
+.y-foot{background:#f3e3c6;padding:1.5rem 1rem 2rem;text-align:center;color:#7a5f4d;font-size:.88rem}
+.vault{background:#2a2420;color:#efe3d0;border-radius:14px;padding:1.2rem 1.3rem;margin:1rem 0}
+.vault a{color:#ffd9a0}
+.vault .field input{border-color:#7a6a58}
+.vault .btn{background:var(--sun)}
+.ending-box{max-width:40rem;margin:0 auto}
+.paper{background:#fffdf6;border:1px solid #ddd;padding:1.4rem;border-radius:4px;font-family:"Nanum Myeongjo","Noto Serif KR","AppleMyungjo",serif}
+.mail-notice{margin-top:1.5rem;border:1px solid #bbb;border-radius:8px;padding:1rem;background:#fff}
+@media (max-width:640px){.y-main h1{font-size:1.5rem}.y-table th,.y-table td{padding:.55rem .6rem;font-size:.92rem}}

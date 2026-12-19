@@ -1,0 +1,34 @@
+/* 미정 값 한 곳 관리. 값을 정하면 null 대신 문자열로 바꾼다. */
+window.SAIMUN_CONFIG = {
+  /* true이면 비밀번호·코드 값이 미정인 관문이 미리보기로 열린다. 값 확정 후 false. */
+  previewWhenUnset: true,
+
+  domain: null,                 /* 게임 도메인(saimun 영문 표기, 도메인 미정) */
+  portal: {
+    id: null,                   /* 포털 ID */
+    password: null,             /* 명함 뒷면 PW */
+    mailDomain: null            /* clapsteel@ 뒤의 포털 도메인 */
+  },
+  mail: {
+    from: null,                 /* 윤선희 첫 메일 발신 주소 */
+    to: null,
+    subject: null,
+    date: null,
+    homepageAddress: null       /* 메일 본문 마지막 줄의 홈페이지 주소 */
+  },
+  member: {
+    lotusDigits: null,          /* lotus 뒤 번호 자릿수 */
+    password: null
+  },
+  journal: { password: null },  /* 기도일지 PW(본인 전용) */
+  vault: {
+    authCode: null,             /* 인증 코드 */
+    requiredMaterialKeys: []    /* 모아야 하는 세 사망 자료의 키(미정) */
+  },
+  recontact: { body: null, time: null, medium: null },   /* 재연락 문자 */
+  /* 결말: 모든 사건을 추리하고 박수철이 납치된 곳을 찾았을 때 열린다. 값이 정해지면 previewWhenUnset을 false로. */
+  ending: {
+    requiredClueKeys: [],       /* 모두 확인해야 하는 단서의 키(미정) */
+    abductionPlace: null        /* 박수철이 납치된 곳(미정) */
+  }
+};
