@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>연성회 허브</title>
+<meta name="claude:search" content="연성회 기자 실종사건 프로젝트의 자료를 한곳에 모은 링크 허브입니다. 정본, 단서 검토 문서, 사건 타임라인, 결정 보드, 도면과 안내도를 카드로 나누어 열 수 있습니다. 종이 서류함 같은 따뜻한 색의 한 쪽짜리 목차 페이지입니다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{
+  --paper:#f3f0ea; --card:#fffdf9; --ink:#241f1c; --muted:#6b625b; --rule:#d9d2c8;
+  --accent:#8a3b2e; --accent-soft:#f2ded9; --ok:#2a6f6a; --warn:#94600f;
+  --display:"Noto Serif KR","Batang",serif; --body:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#161312; --card:#201c1a; --ink:#efe9e2; --muted:#a39a91; --rule:#38312c;
+    --accent:#e3957f; --accent-soft:#3a2420; --ok:#7fcbc4; --warn:#e7b768; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161312; --card:#201c1a; --ink:#efe9e2; --muted:#a39a91; --rule:#38312c;
+  --accent:#e3957f; --accent-soft:#3a2420; --ok:#7fcbc4; --warn:#e7b768; color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:980px;margin:0 auto;padding-block:36px 72px}
+header h1{font-family:var(--display);font-size:30px;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:14px}
+.status{display:flex;flex-wrap:wrap;gap:8px 16px;margin:18px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:6px;font-size:13px}
+.status b{font-weight:700}
+.status span{min-width:0;overflow-wrap:anywhere}
+h2{font-family:var(--display);font-size:19px;margin:40px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--ink);text-wrap:balance}
+.lede{margin:0 0 14px;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+a.card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:14px 16px;background:var(--card);border:1px solid var(--rule);border-radius:8px;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+a.card:hover,a.card:focus-visible{border-color:var(--accent);transform:translateY(-2px);outline:none}
+a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card h3{font-size:15px;margin:0;overflow-wrap:anywhere}
+.card p{margin:0;font-size:13px;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.tag{font-size:11px;line-height:1.6;border:1px solid currentColor;border-radius:999px;padding:0 8px;white-space:nowrap}
+.t-now{color:var(--ok)} .t-old{color:var(--warn)} .t-kind{color:var(--muted)} .t-pub{color:var(--accent)}
+.go{font-size:12px;color:var(--accent);font-weight:700}
+.note{margin-top:36px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>연성회 기자실종사건 허브</h1>
+  <p>1인 추리게임 프로젝트의 자료를 한곳에서 엽니다. 카드를 누르면 새 탭으로 열립니다.</p>
+  <div class="status" role="note">
+    <span><b>현재 정본</b> 부르릉_v5.7.1.md (2026-11-24)</span>
+    <span><b>기준</b> 정본의 Drive 파일과 문서 안의 버전·수정일</span>
+    <span><b>허브 정리일</b> 2026-12-19</span>
+  </div>
+</header>
+
+<section>
+  <h2>기준 자료</h2>
+  <p class="lede">설정의 기준이 되는 정본과, 정본을 바탕으로 정리한 문서입니다.</p>
+  <div class="grid">
+    <a class="card" href="https://docs.google.com/document/d/1jE75BaEnuOgk37CN5X9hxiJNksAvy80woSVgKXE8CMA/edit" target="_blank" rel="noopener">
+      <h3>정본 부르릉_v5.7.1</h3>
+      <p>사건·인물·교단·단서·제작 상태를 통합 관리하는 유일한 기준 문서입니다.</p>
+      <div class="meta"><span class="tag t-now">현행</span><span class="tag t-kind">Google 문서</span></div>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="card" href="https://drive.google.com/drive/folders/1MzRAdQ_Y3YdLO4FVT-PNy6VioV9famZV" target="_blank" rel="noopener">
+      <h3>Drive 폴더 「신도0번」</h3>
+      <p>정본, 구본, 도면 PDF 3종, 인물 분석 시트가 들어 있는 폴더입니다.</p>
+      <div class="meta"><span class="tag t-kind">Drive 폴더</span></div>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="card" href="https://claude.ai/artifact/R6s1oFXtZF7zPPPPrzMsjL" target="_blank" rel="noopener">
+      <h3>단서 목록 및 지류·웹 분류 검토</h3>
+      <p>단서 28건의 지류·웹 판정표와 제작 체크박스, 메모 칸이 있는 작업 문서입니다.</p>
+      <div class="meta"><span class="tag t-now">v5.7.1 기준</span><span class="tag t-kind">문서</span></div>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="card" href="https://claude.ai/artifact/2URbGqQSL3Wo6xSu6JCZb5" target="_blank" rel="noopener">
+      <h3>연성회 사건 타임라인</h3>
+      <p>사건 연표, 플레이 9단계, 단서 배치 추천을 탭으로 봅니다.</p>
+      <div class="meta"><span class="tag t-now">v5.7.1 기준</span><span class="tag t-kind">웹 페이지</span></div>
+      <span class="go">열기 →</span>
+    </a>
+  </div>
+</section>
+
+<section>
+  <h2>결정 보드</h2>
+  <p class="lede">미정 사항을 A·B·C 후보와 직접 입력으로 정한 보드입니다. 결정 결과는 정본에 반영되어 있고, 보드는 당시 기록으로 남아 있습니다.</p>
+  <div class="grid">
+    <a class="card" href="https://claude.ai/artifact/QR8q4vraVtSRhVhcfvMSUP" target="_blank" rel="noopener">
+      <h3>단서 목록과 미결사항</h3>
+      <p>단서 분류와 6-1~6-8 미결 항목을 고른 최근 보드입니다. 2026-11-23~24 선택은 v5.7.0에 반영했습니다.</p>
+      <div class="meta"><span class="tag t-now">최근 · 반영 완료</span><span class="tag t-kind">웹 페이지</span></div>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="card" href="https://claude.ai/artifact/JnkBXddxNoyA5Cf6hkum8m" target="_blank" rel="noopener">
+      <h3>마무리 보류 결정 보드</h3>
+      <p>정본 v5.5.0의 남은 미결사항 23건을 정한 보드입니다. v5.6.0에 반영했습니다.</p>
+      <div class="meta"><span class="tag t-old">v5.5.0 기준</span><span class="tag t-kind">웹 페이지</span></div>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="card" href="https://claude.ai/artifact/AhiqfbEn1aKnSZJD2y6Huu" target="_blank" rel="noopener">
+      <h3>연성회 검토 결정 보드</h3>
+      <p>검토 결과(r·f 항목)를 정한 보드입니다. v5.3.0에 반영했습니다.</p>
+      <div class="meta"><span class="tag t-old">이전 기록</span><span class="tag t-kind">웹 페이지</span></div>
+      <span class="go">열기 →</span>
+    </a>
+  </div>
+</section>
+
+<section>
+  <h2>사건 개요와 도면</h2>
+  <p class="lede">사건 소개 페이지와 연성회 본관 도면입니다. 도면은 공개 범위가 서로 다르니 용도를 확인하고 여세요.</p>
+  <div class="grid">
+    <a class="card" href="https://claude.ai/artifact/3H8UZ6eRLhpNsPM8NF7tA1" target="_blank" rel="noopener">
+      <h3>연성회 기자 실종사건</h3>
+      <p>사건 소개 페이지입니다. 링크를 아는 누구나 열 수 있는 공개 상태입니다.</p>
+      <div class="meta"><span class="tag t-pub">공개</span><span class="tag t-kind">웹 페이지</span></div>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="card" href="https://claude.ai/artifact/LrScCMhffkZMPhLvHhRqcB" target="_blank" rel="noopener">
+      <h3>연성회 안내도 (플레이어용)</h3>
+      <p>외부에 공개된 정보와 대피로만 표시한 본관 안내도입니다.</p>
+      <div class="meta"><span class="tag t-kind">도면</span></div>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="card" href="https://claude.ai/artifact/YQtsZ42FQNtqTbSJ2Q5i8s" target="_blank" rel="noopener">
+      <h3>연성회 수뇌부도면</h3>
+      <p>교단 수뇌부용 도면입니다. 비밀통로와 내부 전용 비상구가 있고 사건 정보는 뺐습니다.</p>
+      <div class="meta"><span class="tag t-kind">도면</span><span class="tag t-old">제작자용</span></div>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="card" href="https://claude.ai/artifact/8uDDK9phFkykTW5dDKfgJb" target="_blank" rel="noopener">
+      <h3>연성회 건축도면</h3>
+      <p>2026-11-10에 만든 건축도면입니다. 도면 PDF 3종과의 대조는 정본 13.2에서 아직 하지 않았습니다.</p>
+      <div class="meta"><span class="tag t-old">대조 전</span><span class="tag t-kind">도면</span></div>
+      <span class="go">열기 →</span>
+    </a>
+  </div>
+</section>
+
+<p class="note">설정의 최종 판단은 항상 Drive의 정본 파일과 문서 안의 버전·수정일로 합니다. 이 허브는 링크 모음이며 자료의 내용을 복사해 두지 않습니다. 자료를 더하거나 빼려면 Claude에게 요청하세요.</p>
+</main>
+</body>
+</html>
