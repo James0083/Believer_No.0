@@ -3,9 +3,9 @@
 | 폴더 | 내용 | 공개 여부 |
 | --- | --- | --- |
 | `docs/` | GitHub Pages 게시 폴더. 이 폴더만 웹에 공개됩니다. | 공개 |
-| `docs/admin/` | 관리자용 페이지: 연성회 허브(`index.html`), 지류 단서 프롬프트(`clue-prompts/`). 나중에 관리자 코드를 넣는 자리입니다. | 공개 |
+| `docs/admin/` | 관리자용 페이지: 연성회 허브(`index.html`). 나중에 관리자 코드를 넣는 자리입니다. | 공개 |
 | `docs/play/` | 사용자용 플레이 화면(웹 단서 사이트). 예전 `web2`입니다. | 공개 |
-| `docs/index.html`, `docs/web2/`, `docs/clue-prompts/` | 예전 주소를 새 주소로 넘겨 주는 리다이렉트 페이지 | 공개 |
+| `docs/index.html`, `docs/web2/` | 예전 주소를 새 주소로 넘겨 주는 리다이렉트 페이지 | 공개 |
 | `archive/` | 이전 버전. 플레이 화면 개발 때 참고용 | 저장소에만 |
 | `archive/web-v1-prototype/` | 데스크톱 OS형 첫 프로토타입과 그 이미지(`assets/`) | 저장소에만 |
 | `archive/web-shell/` | `web2` 전에 만든 사이문 웹 단서 셸 | 저장소에만 |
