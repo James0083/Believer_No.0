@@ -60,9 +60,9 @@
   views.gate = function () {
     return { site: "saimun", html:
       '<div class="gate"><div class="gate-top">' + brand() + '<span style="color:#9aa3b5;font-size:.85rem">일상과 사건 사이</span></div>' +
-      '<div class="threshold"><div class="gate-sides side side-day"><span>일상</span></div>' +
+      '<div class="threshold"><div class="gate-sides side side-day"><span class="side-label">일상</span></div>' +
       '<div class="door" id="door"><div class="door-frame"><span class="door-glow"></span><span class="leaf leaf-l"></span><span class="leaf leaf-r"></span></div></div>' +
-      '<div class="gate-sides side side-case"><span>사건</span></div></div>' +
+      '<div class="gate-sides side side-case"><span class="side-label">사건</span><span class="side-hint">문을 열어 사건 파일을 펼치세요</span></div></div>' +
       '<div class="gate-copy"><h1>사이문 SAIMUN</h1><p class="tag">아직 풀리지 않은 사건의 기록을 엽니다.</p>' +
       '<h2 class="shelf-title">문을 고르세요</h2><div class="case-list">' +
       '<button class="case-card" type="button" data-open-case="yeonseonghoe"><h2>《연성회 기자 실종사건》</h2><p>사라진 선배의 취재를 잇는 기자가 됩니다.</p><span class="go">문 열기</span></button>' +
@@ -115,7 +115,7 @@
     var n = normQ(q), hit = n.indexOf("연성회") >= 0 || n.indexOf("蓮聖會") >= 0;
     var res = "";
     if (hit) {
-      res += '<li class="res res-top"><a class="res-link" href="#/yeonseong"><span class="res-title">연성회 蓮聖會</span><span class="res-url">[도메인 미정]/yeonseong</span><span class="res-desc">긴 밤을 함께 견디며 다가올 새벽을 준비합니다. 연성회 공식 홈페이지.</span></a></li>';
+      res += '<li class="res res-top"><a class="res-link" href="#/yeonseong"><span class="res-title">연성회 蓮聖會</span><span class="res-url">주소 미정</span><span class="res-desc">긴 밤을 함께 견디며 다가올 새벽을 준비합니다. 연성회 공식 홈페이지.</span></a></li>';
     }
     X.searchDummy.forEach(function (r) {
       res += '<li class="res"><p class="res-title">' + esc(r.title.replace("{q}", q)) + " " + dummyTag() + '</p><p class="res-url">' + esc(r.url) + '</p><p class="res-desc">' + esc(r.desc.replace("{q}", q)) + "</p></li>";
@@ -282,12 +282,10 @@
   };
 
   /* ---------- 데스크탑과 브라우저 ---------- */
-  var B = { open: false, stack: [], path: "#/portal/home" };
+  var B = { open: false, min: false, pos: null, stack: [], path: "#/portal/home" };
   function clockText() { var d = new Date(); function z(n) { return n < 10 ? "0" + n : n; } return z(d.getHours()) + ":" + z(d.getMinutes()); }
-  function addrOf(path) {
-    var p = path.replace(/^#\/?/, "").split("/");
-    return "[도메인 미정]/" + (p[0] === "yeonseong" ? "yeonseong" : "portal");
-  }
+  /* 주소가 정해지기 전에는 중립 표시만 보인다 */
+  function addrOf() { return "주소 미정"; }
   views.desktop = function () {
     var icons = '<ul class="d-icons"><li><button class="d-icon" type="button" data-open-browser><span class="d-glyph g-browser" aria-hidden="true"></span><span>브라우저</span></button></li>' +
       '<li><button class="d-icon" type="button" disabled><span class="d-glyph g-doc" aria-hidden="true"></span><span>문서</span></button></li>' +
@@ -296,12 +294,12 @@
     return { site: "desktop", cls: "desk-enter", html:
       '<div class="desk"><h1 class="sr-only">데스크탑</h1>' + icons +
       '<div class="bw-slot"></div>' +
-      '<div class="taskbar"><div class="tb-left"><span class="tb-start">사이문</span><button class="tb-task" type="button" data-open-browser aria-pressed="false" hidden>브라우저</button></div>' +
+      '<div class="taskbar"><div class="tb-left"><span class="tb-start">사이문</span><button class="tb-task" type="button" data-tb-browser aria-pressed="false" hidden>브라우저</button></div>' +
       '<div class="tb-right"><button class="tb-btn" type="button" data-fs-toggle>전체 화면</button><button class="tb-btn" type="button" data-help>도움말</button><button class="tb-btn" type="button" data-leave-desktop>사건 화면으로</button><span class="tb-clock" aria-label="현재 시각">' + clockText() + "</span></div></div></div>" };
   };
   function bwHtml() {
     var v = resolve(B.path);
-    return '<section class="bw bw-open" role="dialog" aria-label="브라우저 창" aria-modal="false"><div class="bw-bar"><span class="bw-title">브라우저</span><button class="bw-x" type="button" data-bw-close aria-label="브라우저 닫기">×</button></div>' +
+    return '<section class="bw bw-open" role="dialog" aria-label="브라우저 창" aria-modal="false"><div class="bw-bar"><span class="bw-title">브라우저</span><span class="bw-ctl"><button class="bw-m" type="button" data-bw-min aria-label="브라우저 최소화">&#8211;</button><button class="bw-x" type="button" data-bw-close aria-label="브라우저 닫기">×</button></span></div>' +
       '<div class="bw-tool"><button class="bw-back" type="button" data-bw-back aria-label="뒤로 가기"' + (B.stack.length ? "" : " disabled") + '>←</button>' +
       '<div class="bw-addr" role="textbox" aria-readonly="true" aria-label="주소">' + esc(addrOf(B.path)) + '</div></div>' +
       '<div class="bw-view" data-site="' + v.site + '"><div class="bw-page ' + (v.cls || "") + '">' + v.html + "</div></div></section>";
@@ -314,17 +312,66 @@
     slot.innerHTML = bwHtml();
     var bw = slot.querySelector(".bw");
     if (old) bw.classList.remove("bw-open");
-    var t = stage.querySelector(".tb-task"); if (t) { t.hidden = false; t.setAttribute("aria-pressed", "true"); }
-    if (focus) { var pg = bw.querySelector(".bw-page"); pg.setAttribute("tabindex", "-1"); pg.focus({ preventScroll: true }); }
+    applyPos(bw);
+    bw.hidden = B.min;
+    var t = stage.querySelector(".tb-task"); if (t) { t.hidden = false; t.setAttribute("aria-pressed", B.min ? "false" : "true"); }
+    if (focus && !B.min) { var pg = bw.querySelector(".bw-page"); pg.setAttribute("tabindex", "-1"); pg.focus({ preventScroll: true }); }
   }
   function bwGo(path, push) {
     path = path === "#/" || path === "" ? "#/portal/home" : path;
     if (push !== false && B.open && path !== B.path) B.stack.push(B.path);
     B.path = path; B.open = true; bwRender(true);
   }
-  function bwOpen() { if (!B.open) { B.stack = []; B.path = "#/portal/home"; } B.open = true; bwRender(true); }
+  function bwOpen() { if (!B.open) { B.stack = []; B.path = "#/portal/home"; } B.open = true; B.min = false; bwRender(true); }
+  /* 창 위치: 제목줄이 항상 데스크탑 안에 남도록 제한 */
+  function clampPos(p, slot) {
+    var sw = slot.clientWidth, sh = slot.clientHeight, keep = 96;
+    p.w = Math.min(p.w, sw); p.h = Math.min(p.h, sh);
+    p.x = Math.max(keep - p.w, Math.min(p.x, sw - keep));
+    p.y = Math.max(0, Math.min(p.y, sh - 36));
+    return p;
+  }
+  function applyPos(bw) {
+    var slot = bw.parentNode;
+    if (!B.pos || !slot) return;
+    var p = clampPos(B.pos, slot);
+    bw.style.left = p.x + "px"; bw.style.top = p.y + "px"; bw.style.width = p.w + "px"; bw.style.height = p.h + "px"; bw.style.right = "auto"; bw.style.bottom = "auto";
+  }
+  function bwMin(on) {
+    B.min = on;
+    var bw = stage.querySelector(".bw"); if (bw) bw.hidden = on;
+    var t = stage.querySelector(".tb-task"); if (t) t.setAttribute("aria-pressed", on ? "false" : "true");
+    if (on) { if (t) t.focus(); } else if (bw) { var pg = bw.querySelector(".bw-page"); if (pg) pg.focus({ preventScroll: true }); }
+  }
+  var drag = null;
+  document.addEventListener("pointerdown", function (e) {
+    var bar = e.target.closest && e.target.closest(".bw-bar");
+    if (!bar || e.target.closest("button") || (e.button != null && e.button > 0)) return;
+    var bw = bar.closest(".bw"), slot = bw.parentNode;
+    if (window.matchMedia("(max-width:760px)").matches) return;
+    var r = bw.getBoundingClientRect(), s = slot.getBoundingClientRect();
+    B.pos = { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
+    applyPos(bw);
+    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: B.pos.x, oy: B.pos.y, bw: bw, slot: slot };
+    try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+    bar.classList.add("dragging");
+    e.preventDefault();
+  });
+  document.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    B.pos.x = drag.ox + e.clientX - drag.sx; B.pos.y = drag.oy + e.clientY - drag.sy;
+    applyPos(drag.bw);
+  });
+  function endDrag(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var b = drag.bw.querySelector(".bw-bar"); if (b) b.classList.remove("dragging");
+    drag = null;
+  }
+  document.addEventListener("pointerup", endDrag);
+  document.addEventListener("pointercancel", endDrag);
+  window.addEventListener("resize", function () { var bw = stage.querySelector(".bw"); if (bw) applyPos(bw); });
   function bwClose() {
-    var slot = stage.querySelector(".bw-slot"); B.open = false;
+    var slot = stage.querySelector(".bw-slot"); B.open = false; B.min = false;
     var finish = function () { if (slot) slot.innerHTML = ""; var t = stage.querySelector(".tb-task"); if (t) { t.hidden = true; } var ic = stage.querySelector("[data-open-browser]"); if (ic) ic.focus(); };
     var bw = slot && slot.querySelector(".bw");
     if (bw && !reduce.matches) { bw.classList.add("bw-closing"); setTimeout(finish, 160); } else finish();
@@ -383,7 +430,7 @@
   var first = true;
   function route() {
     var h = location.hash, v;
-    if (/^#\/(portal|yeonseong)/.test(h)) { B.path = h; B.stack = []; B.open = true; v = views.desktop(); }
+    if (/^#\/(portal|yeonseong)/.test(h)) { B.path = h; B.stack = []; B.open = true; B.min = false; v = views.desktop(); }
     else v = resolve(h);
     if (first || reduce.matches) { first = false; paint(v); return; }
     stage.classList.add("is-leaving");
@@ -401,8 +448,10 @@
     if (t.hasAttribute("data-fs")) { goFullscreen(t); return; }
     if (t.hasAttribute("data-go-desktop")) { location.hash = "#/desktop"; return; }
     if (t.hasAttribute("data-fs-toggle")) { toggleFs(); return; }
-    if (t.hasAttribute("data-leave-desktop")) { B.open = false; location.hash = "#/case"; return; }
+    if (t.hasAttribute("data-leave-desktop")) { location.hash = "#/case"; return; }
+    if (t.hasAttribute("data-tb-browser")) { if (B.open && !B.min) bwMin(true); else bwOpen(); return; }
     if (t.hasAttribute("data-open-browser")) { bwOpen(); return; }
+    if (t.hasAttribute("data-bw-min")) { bwMin(true); return; }
     if (t.hasAttribute("data-bw-close")) { bwClose(); return; }
     if (t.hasAttribute("data-bw-back")) { var prev = B.stack.pop(); if (prev) { B.path = prev; bwRender(true); } return; }
     if (t.hasAttribute("data-choice")) { ss("saimun.end.choice", t.getAttribute("data-choice")); route(); return; }
