@@ -22,9 +22,6 @@
   }
 
   /* ---------- 공통 조각 ---------- */
-  function brand(label, href) {
-    return '<a class="brand" href="' + (href || "#/") + '"><img src="assets/mark-saimun.svg" alt="" width="24" height="29"><span>' + (label || "사이문 SAIMUN") + "</span></a>";
-  }
   function helpFab() { return '<button class="help-fab" type="button" data-help><span aria-hidden="true">💡</span> 힌트</button>'; }
 
   function authForm(id, title, note, pwLabel) {
@@ -36,13 +33,16 @@
   }
 
   /* ---------- 사이트 셸 ---------- */
-  function portalShell(inner, cur) {
+  function portalLogo(cls) { return '<a class="p-logo' + (cls ? " " + cls : "") + '" href="#/portal/home"><img src="assets/logo-portal.svg" alt="사이문 SAIMUN 홈" width="178" height="28"></a>'; }
+  function portalShell(inner, cur, q) {
     var nav = [["#/portal/home", "홈", "home"], ["#/portal/mail", "메일", "mail"], ["#/portal/news", "뉴스", "news"]];
+    var off = ["블로그", "커뮤니티", "지식", "쇼핑"];   /* 포털처럼 보이게 하는 이름. 열리는 화면은 없다 */
     var authed = ss("saimun.portal") === "1";
-    var who = authed ? esc(ss("saimun.portal.id") || "") + ' <button type="button" data-logout="portal">로그아웃</button>' : '<a href="#/portal/mail">메일 로그인</a>';
-    return '<header class="p-top">' + brand("사이문 SAIMUN", "#/portal/home") + '<nav aria-label="포털 메뉴">' + nav.map(function (n) {
+    var who = authed ? "<span>" + esc(ss("saimun.portal.id") || "") + '</span> <button type="button" data-logout="portal">로그아웃</button>' : '<a href="#/portal/mail">로그인</a>';
+    return '<header class="p-top"><div class="p-in p-head">' + portalLogo() + searchBox(q) + '</div><div class="p-menu"><div class="p-in"><nav aria-label="포털 메뉴">' + nav.map(function (n) {
       return '<a href="' + n[0] + '"' + (cur === n[2] ? ' aria-current="page"' : "") + ">" + n[1] + "</a>";
-    }).join("") + '</nav><div class="who">' + who + '</div></header><main class="p-wrap">' + inner + "</main>" + helpFab();
+    }).join("") + off.map(function (n) { return '<span class="off" aria-disabled="true" title="지금은 이용할 수 없습니다">' + n + "</span>"; }).join("") +
+      '</nav><div class="who">' + who + '</div></div></div></header><main class="p-wrap">' + inner + '</main><footer class="p-foot">© SAIMUN</footer>' + helpFab();
   }
   function yShell(inner, cur) {
     var nav = [["about", "교리"], ["people", "운영진"], ["service", "봉사"], ["education", "교육"], ["dawn", "여명의식"], ["confession", "연화고백"]];
@@ -208,62 +208,81 @@
 
   views.portalLogin = function () {
     return { site: "portal", html:
-      '<header class="p-top">' + brand("사이문 SAIMUN", "#/portal/home") + '<nav aria-label="포털 메뉴"><a href="#/portal/home">홈</a><a href="#/portal/news">뉴스</a></nav></header>' +
-      '<main><form class="login-card" id="portal-login" novalidate><h1>메일 로그인</h1><p class="sub">메일함은 로그인 후에 열 수 있습니다.</p>' +
+      '<main class="login-page">' + portalLogo("big") + '<form class="login-card" id="portal-login" novalidate><h1>메일 로그인</h1><p class="sub">메일함은 로그인 후에 열 수 있습니다.</p>' +
       '<div class="field"><label for="pl-id">아이디</label><input id="pl-id" autocomplete="username"></div>' +
       '<div class="field"><label for="pl-pw">비밀번호</label><input id="pl-pw" type="password" autocomplete="current-password"></div>' +
       '<button class="btn" type="submit">로그인</button><p class="msg" role="status"></p>' +
-      '<p class="note">명함 뒷면의 비밀번호를 입력하세요.' + (C.portal.password == null ? " " + TBD : "") + "</p></form></main>" + helpFab() };
+      '<p class="note">명함 뒷면의 비밀번호를 입력하세요.' + (C.portal.password == null ? " " + TBD : "") + '</p></form><p class="login-links"><a href="#/portal/home">사이문 홈</a><a href="#/portal/news">뉴스</a></p></main>' + helpFab() };
   };
 
   function dummyTag() { return '<span class="dummy" title="임시로 채운 자리입니다">더미</span>'; }
-  function newsCard(n) {
-    return '<article class="news-card"><div class="news-thumb" aria-hidden="true">' + esc(n.cat) + '</div><div class="news-txt"><p class="news-cat">' + esc(n.cat) + " " + dummyTag() + "</p><h3>" + esc(n.title) + "</h3><p>" + esc(n.summary) + "</p></div></article>";
+  /* 뉴스 그림: 사진 대신 분야별 선 그림을 쓴다 */
+  var NEWS_ICON = {
+    "사회": "M8 24L24 11L40 24M13 21V38H35V21M21 38V28H27V38",
+    "생활": "M13 10H35V33H13ZM13 24H35M18 29H18.1M30 29H30.1M17 33L13 39M31 33L35 39",
+    "문화": "M9 11H39V37H9ZM14 32L21 23L26 29L30 25L35 32M31 17H31.1",
+    "경제": "M9 38H40M13 33V26M21 33V20M29 33V23M37 33V13",
+    "지역": "M16 39V15Q16 10 22 10H30M30 10V15M25 19L22 25M30 19V26M35 19L38 25M11 39H24",
+    "과학": "M33 12L35 17L40 19L35 21L33 26L31 21L26 19L31 17ZM25 25L10 38M20 22L12 29"
+  };
+  function newsCard(n, lead) {
+    return '<article class="news-card' + (lead === true ? " lead" : "") + '"><div class="news-thumb" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="' + (NEWS_ICON[n.cat] || NEWS_ICON["사회"]) + '"/></svg></div><div class="news-txt"><p class="news-cat">' + esc(n.cat) + " " + dummyTag() + "</p><h3>" + esc(n.title) + "</h3><p>" + esc(n.summary) + "</p></div></article>";
   }
+  function newsRow(n) { return newsCard(n); }
+  function newsRank() {
+    return '<section class="card"><h2>많이 본 뉴스</h2><ol class="rank">' + [5, 2, 0, 4, 1].map(function (i, k) { return "<li><b>" + (k + 1) + "</b><span>" + esc(X.newsDummy[i].title) + "</span></li>"; }).join("") + "</ol></section>";
+  }
+  /* 첫 메일을 읽으면 안 읽음 표시가 사라진다 */
+  function unread() { return readList("saimun.progress").indexOf("mail") < 0; }
+  function unreadBadge() { return unread() ? ' <span class="badge"><span class="sr-only">안 읽은 메일 </span>1</span>' : ""; }
+  function mailSide() { return '<nav class="mail-side card" aria-label="메일함"><a href="#/portal/mail" aria-current="page">받은메일함' + unreadBadge() + '</a><span class="off">보낸메일함</span></nav>'; }
   function searchBox(val0) {
     return '<form class="p-search" role="search" id="p-search"><label class="sr-only" for="q">검색어</label><input id="q" placeholder="검색어를 입력하세요" value="' + esc(val0 || "") + '" autocomplete="off"><button type="submit">검색</button></form>';
   }
 
   views.portalHome = function () {
     return { site: "portal", html: portalShell(
-      '<div class="p-hero"><h1 class="p-logo">사이문 SAIMUN</h1>' + searchBox("") + "</div>" +
-      '<div class="p-grid"><section class="card"><h2><a href="#/portal/news">뉴스</a></h2><div class="news-grid">' + X.newsDummy.slice(0, 3).map(newsCard).join("") + "</div></section>" +
-      '<section class="card"><h2><a href="#/portal/mail">메일</a></h2><p><a href="#/portal/mail"><strong>받은메일함</strong> <span class="badge">1</span></a></p>' +
-      '<div class="svc"><a href="#/portal/mail"><i></i>메일</a><a href="#/portal/news"><i></i>뉴스</a><span><i></i>지도</span><span><i></i>카페</span></div></section></div>', "home") };
+      '<h1 class="sr-only">사이문 홈</h1><div class="p-grid"><section class="card"><h2><a href="#/portal/news">뉴스</a><a class="more" href="#/portal/news">더보기</a></h2><div class="news-grid">' + newsCard(X.newsDummy[0], true) + X.newsDummy.slice(1, 4).map(newsRow).join("") + "</div></section>" +
+      '<aside class="p-side"><section class="card side-login">' + (ss("saimun.portal") === "1"
+        ? '<p class="hi"><b>' + esc(ss("saimun.portal.id") || "") + '</b>님</p><a class="side-mail" href="#/portal/mail">받은메일함' + unreadBadge() + "</a>"
+        : '<p class="hi">메일을 보려면 로그인하세요.</p><a class="btn" href="#/portal/mail">사이문 로그인</a>') + "</section>" + newsRank() + "</aside></div>", "home") };
   };
 
   function normQ(q) { return String(q).toLowerCase().replace(/\s+/g, ""); }
   views.portalSearch = function (q) {
     var n = normQ(q), hit = n.indexOf("연성회") >= 0 || n.indexOf("蓮聖會") >= 0;
-    var res = "";
+    var res = "", site = "";
     if (hit) {
-      res += '<li class="res res-top"><a class="res-link" href="#/yeonseong"><span class="res-title">연성회 蓮聖會</span><span class="res-url">주소 미정</span><span class="res-desc">긴 밤을 함께 견디며 다가올 새벽을 준비합니다. 연성회 공식 홈페이지.</span></a></li>';
+      site = '<section class="card res-site"><h2>사이트</h2><a class="res-link" href="#/yeonseong"><span class="res-title">연성회 蓮聖會</span><span class="res-url">주소 미정</span><span class="res-desc">긴 밤을 함께 견디며 다가올 새벽을 준비합니다. 연성회 공식 홈페이지.</span></a></section>';
     }
     X.searchDummy.forEach(function (r) {
       res += '<li class="res"><p class="res-title">' + esc(r.title.replace("{q}", q)) + " " + dummyTag() + '</p><p class="res-url">' + esc(r.url) + '</p><p class="res-desc">' + esc(r.desc.replace("{q}", q)) + "</p></li>";
     });
-    return { site: "portal", html: portalShell(searchBox(q) + '<div class="search-res"><p class="res-count">「' + esc(q) + "」 검색 결과</p><ul>" + res + "</ul></div>", "home") };
+    return { site: "portal", html: portalShell('<h1 class="res-count"><b>' + esc(q) + '</b> 검색 결과</h1><div class="p-grid"><div class="search-res">' + site +
+      '<section class="card res-docs"><h2>웹 문서</h2><ul>' + res + '</ul></section></div><aside class="p-side">' + newsRank() + "</aside></div>", "", q) };
   };
 
   views.portalNews = function () {
-    return { site: "portal", html: portalShell('<section class="card"><h2>뉴스</h2><div class="news-grid news-wide">' + X.newsDummy.map(newsCard).join("") + "</div></section>", "news") };
+    var L = X.newsDummy, n = L.length - 1;
+    return { site: "portal", html: portalShell('<section class="card news-page"><h1>뉴스</h1>' + newsCard(L[n], true) + '<div class="news-wide">' + L.slice(0, n).map(newsRow).join("") + "</div></section>", "news") };
   };
 
   function mailGuard(fn) { return function () { if (ss("saimun.portal") !== "1") return views.portalLogin(); return fn(); }; }
   views.portalMail = mailGuard(function () {
-    return { site: "portal", html: portalShell('<div class="mail-box"><nav class="mail-side card" aria-label="메일함"><a href="#/portal/mail" aria-current="page">받은메일함 <span class="badge">1</span></a><span style="display:block;padding:.55rem .8rem;color:#8a90b0">보낸메일함</span></nav>' +
-      '<section class="card"><h2>받은메일함</h2><ul class="mail-list"><li><a href="#/portal/mail/first"><span class="unread">' + val(C.mail.from) + '</span><span class="unread">' + val(C.mail.subject) + "</span><span>" + val(C.mail.date) + "</span></a></li></ul></section></div>", "mail") };
+    var u = unread(), c = u ? ' class="unread"' : "";
+    return { site: "portal", html: portalShell('<div class="mail-box">' + mailSide() + '<section class="card"><h1 class="mail-h">받은메일함 <small>안 읽은 메일 ' + (u ? 1 : 0) + '</small></h1><div class="mail-cols" aria-hidden="true"><span></span><span>보낸 사람</span><span>제목</span><span>날짜</span></div>' +
+      '<ul class="mail-list"><li><a href="#/portal/mail/first"' + c + '><span class="dot">' + (u ? '<span class="sr-only">안 읽음</span>' : "") + "</span><span>" + val(C.mail.from) + "</span><span>" + val(C.mail.subject) + '</span><span class="date">' + val(C.mail.date) + "</span></a></li></ul></section></div>", "mail") };
   });
 
   views.portalMailFirst = mailGuard(function () {
     reach("mail");
     var m = X.firstMail, hp = C.mail.homepageAddress;
     var homepage = hp ? esc(hp) : esc(m.homepageLine);
-    return { site: "portal", html: portalShell('<p><a href="#/portal/mail">← 받은메일함</a></p><article class="card mail-body"><div class="mail-head"><dl>' +
-      "<dt>제목</dt><dd>" + val(C.mail.subject) + "</dd><dt>발신</dt><dd>" + (C.mail.from ? esc(C.mail.from) : esc(m.senderLine)) + "</dd><dt>수신</dt><dd>" + (C.mail.to ? esc(C.mail.to) : esc(m.toLocal + m.toDomainTbd)) + "</dd><dt>날짜</dt><dd>" + val(C.mail.date) + "</dd></dl></div>" +
+    return { site: "portal", html: portalShell('<div class="mail-box">' + mailSide() + '<article class="card mail-body"><a class="mail-back" href="#/portal/mail">← 받은메일함</a><h1>' + (C.mail.subject ? esc(C.mail.subject) : "제목 " + TBD) + '</h1><dl class="mail-head">' +
+      "<dt>발신</dt><dd>" + (C.mail.from ? esc(C.mail.from) : esc(m.senderLine)) + "</dd><dt>수신</dt><dd>" + (C.mail.to ? esc(C.mail.to) : esc(m.toLocal + m.toDomainTbd)) + "</dd><dt>날짜</dt><dd>" + val(C.mail.date) + "</dd></dl>" +
       m.lines.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") +
       '<p class="addr">' + homepage + "</p>" +
-      '<div class="reply"><p class="lbl">회신: ' + esc(m.toLocal + m.toDomainTbd) + "</p>" + m.replyLines.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + "</div></article>", "mail") };
+      '<section class="reply"><h2>회신 · ' + esc(m.toLocal + m.toDomainTbd) + "</h2>" + m.replyLines.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + "</section></article></div>", "mail") };
   });
 
   /* 연성회 공개 */
