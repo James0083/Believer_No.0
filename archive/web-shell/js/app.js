@@ -29,9 +29,10 @@ const SHELF = [
 function pageTop() {
   const spines = SHELF.map((s) => {
     const cls = `spine spine-${s.tone} spine-${s.h}${s.href ? '' : ' locked'}`;
+    const idx = SHELF.indexOf(s);
     return s.href
-      ? `<a class="${cls}" href="${s.href}"><span>${s.title}</span></a>`
-      : `<span class="${cls}" aria-disabled="true"><span>${s.title}</span></span>`;
+      ? `<a class="${cls}" style="--i:${idx}" href="${s.href}"><span>${s.title}</span></a>`
+      : `<span class="${cls}" style="--i:${idx}" aria-disabled="true"><span>${s.title}</span></span>`;
   }).join('');
   return `
     <section class="shelf-wrap" aria-label="서고">
@@ -146,16 +147,31 @@ const MAIL_W01 = `발신: [개인 메일 주소 미정]
 
 // --- 연성회 홈페이지 (W10 재연락 기록 포함, 정본 9.2.7·8.5.2) ---
 function pageHome() {
-  return panel(`
-    <h1>연성회</h1>
-    <p class="sub">공개 안내 (W02)</p>
-    <div class="cards">
-      <a href="#/home/info">교리 · 운영진 · 봉사 · 교육 · 여명의식<span class="sub">공개 안내</span></a>
-      <a href="#/home/members">신도 로그인<span class="sub">신도명부 (W03)</span></a>
-      <a href="#/home/confession">연화고백 신청<span class="sub">일정 안내 (W04)</span></a>
-      <a href="#/clues/w10">재연락 기록<span class="sub">W10 · 홈페이지 내부 기록</span></a>
-    </div>`);
+  return `
+    <section class="home">
+      <header class="home-nav">
+        <span class="home-brand">${LOTUS_MARK}<span class="home-name">연성회 <small>蓮聖會</small></span></span>
+        <span class="home-menu" aria-hidden="true">교리 · 운영진 · 봉사 · 교육 · 여명의식 · 연화고백</span>
+      </header>
+      <div class="home-hero">
+        <p class="home-quote">우리는 긴 밤을 함께 견디며 다가올 새벽을 준비한다.<br>밤의 끝에서 선지자는 세상에 태양을 띄우리라.</p>
+        <div class="home-eyebrow">공개 안내</div>
+      </div>
+      <div class="home-cards">
+        <a class="home-card" href="#/home/info"><strong>공개 안내</strong><span>교리 · 운영진 · 봉사 · 교육 · 여명의식</span></a>
+        <a class="home-card" href="#/home/members"><strong>신도 로그인</strong><span>lotus + 신도명부 번호 · 값 ${MISSING}</span></a>
+        <a class="home-card" href="#/home/confession"><strong>연화고백 신청</strong><span>일정 안내 · 대기</span></a>
+        <a class="home-card" href="#/clues/w10"><strong>재연락 기록</strong><span>홈페이지 내부 기록 · 대기</span></a>
+      </div>
+      <div class="home-note">본문과 이미지는 승인 후 배치합니다.</div>
+    </section>`;
 }
+
+// 연꽃 위로 반쯤 떠오르는 태양 (6.2 로고 방향)
+const LOTUS_MARK = `<svg class="home-mark" viewBox="0 0 40 28" aria-hidden="true" focusable="false">
+  <path d="M13 13 A7 7 0 0 1 27 13 Z" fill="#d9822b"/>
+  <path d="M5 22 C10 14 15 16 20 22 C25 16 30 14 35 22 C28 25 12 25 5 22 Z" fill="#c9949c"/>
+</svg>`;
 
 function pageHomeInfo() {
   return panel(`<h1>공개 안내</h1>${placeholder('W02 본문 제작 대기 — 6장 교리·평시 일정 기준으로 작성합니다.')}`);
@@ -274,6 +290,7 @@ const ROUTES = [
 function render() {
   const hash = location.hash || '#/';
   view.classList.toggle('wide', hash.startsWith('#/portal'));
+  view.classList.toggle('home', hash.startsWith('#/home'));
   for (const [re, fn, after] of ROUTES) {
     const m = hash.match(re);
     if (m) {

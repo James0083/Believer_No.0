@@ -91,7 +91,7 @@ pre.mail { white-space: pre-wrap; background: #fafbfb; border: 1px solid var(--l
 }
 
 /* --- 서고 (사건 파일이 책장에 꽂힌 최상위 화면) --- */
-body { background: #2b2420; }
+body:has(.shelf-wrap) { background: #2b2420; }
 .view { margin-top: 48px; }
 .shelf-wrap { padding-top: 24px; }
 .shelf { display: flex; align-items: flex-end; justify-content: center; gap: 6px; min-height: 340px; padding: 0 24px; }
@@ -119,3 +119,44 @@ a.spine:hover { transform: translateY(-8px); }
 .case-back a { color: #e9dcc1; }
 html:has(.shelf-wrap) { background: #2b2420; min-height: 100%; }
 .view:has(.shelf-wrap) { margin-top: 0; max-width: none; padding: 0; min-height: 100vh; }
+
+/* --- 연성회 공개 홈페이지 (디자인 캔버스 기준) --- */
+.view.home { max-width: none; margin: 0; padding: 0; min-height: 100vh; background: #f8f4ec; }
+html:has(.view.home) { background: #f8f4ec; }
+.view.home .panel { margin: 24px 56px; }
+.home { color: #2b2620; font-family: "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+.home-nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 56px; border-bottom: 1px solid #e6dccb; background: #fdfaf3; font-size: 14px; color: #6e6456; }
+.home-brand { display: inline-flex; align-items: center; gap: 10px; }
+.home-mark { width: 40px; height: 28px; }
+.home-name { font-family: "AppleMyungjo", "Nanum Myeongjo", "Batang", serif; font-size: 20px; color: #2b2620; letter-spacing: .04em; }
+.home-name small { font-size: 13px; color: #8a7b68; margin-left: 4px; }
+.home-menu { font-size: 14px; }
+.home-hero { padding: 72px 56px 40px; text-align: center; }
+.home-quote { font-family: "AppleMyungjo", "Nanum Myeongjo", "Batang", serif; font-size: 26px; line-height: 1.7; margin: 0 auto; max-width: 720px; color: #2b2620; }
+.home-eyebrow { font-size: 13px; color: #8a7b68; margin-top: 28px; letter-spacing: .12em; }
+.home-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 24px 56px 0; }
+.home-card { display: flex; flex-direction: column; gap: 6px; background: #fff; border: 1px solid #e6dccb; border-radius: 6px; padding: 20px; color: #2b2620; text-decoration: none; }
+.home-card strong { font-size: 15px; }
+.home-card span { font-size: 13px; color: #8a7b68; }
+.home-card:hover { border-color: #d9822b; }
+.home-note { margin: 32px 56px 0; border: 1px dashed #c9b99c; background: #fdfaf3; color: #8a7b68; padding: 20px; border-radius: 4px; font-size: 14px; }
+@media (max-width: 900px) {
+  .home-nav { overflow-x: auto; padding: 16px 20px; gap: 16px; }
+  .home-hero { padding: 40px 20px 24px; }
+  .home-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 20px 20px 0; }
+  .home-note { margin: 24px 20px 0; }
+  .view.home .panel { margin: 16px 20px; }
+}
+
+/* --- 페이지 전환 모션 (설정: 서고에서 사건 파일로 열리고, 화면은 새벽처럼 밝아짐) --- */
+@keyframes spineIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes caseIn { from { opacity: 0; transform: translateY(28px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes homeIn { from { opacity: 0; } to { opacity: 1; } }
+.spine { animation: spineIn .5s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+.view > * { animation: viewIn .32s ease-out both; }
+.case { animation: caseIn .5s cubic-bezier(.2,.7,.2,1) both; }
+.view.home > * { animation: homeIn .6s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
