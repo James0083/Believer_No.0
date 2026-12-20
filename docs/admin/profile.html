@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>개인신상표 수정 목록 · 연성회 허브</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{
+  --paper:#f3f0ea; --card:#fffdf9; --ink:#241f1c; --muted:#6b625b; --rule:#d9d2c8;
+  --accent:#8a3b2e; --accent-soft:#f2ded9; --ok:#2a6f6a; --warn:#94600f;
+  --display:"Noto Serif KR","Batang",serif; --body:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#161312; --card:#201c1a; --ink:#efe9e2; --muted:#a39a91; --rule:#38312c;
+    --accent:#e3957f; --accent-soft:#3a2420; --ok:#7fcbc4; --warn:#e7b768; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161312; --card:#201c1a; --ink:#efe9e2; --muted:#a39a91; --rule:#38312c;
+  --accent:#e3957f; --accent-soft:#3a2420; --ok:#7fcbc4; --warn:#e7b768; color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:780px;margin:0 auto;padding-block:28px 72px}
+a{color:var(--accent)}
+h1{font-family:var(--display);font-size:28px;margin:18px 0 6px;text-wrap:balance}
+h2{font-family:var(--display);font-size:19px;margin:36px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.lede{margin:0;color:var(--muted);font-size:14px}h2+.lede{margin-top:10px}
+.bar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding:8px 14px;background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:6px;font-size:14px}
+.fix{list-style:none;margin:0;padding:0}
+.fix li{display:flex;gap:12px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.fix li>div{flex:1;min-width:0}
+.fix input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--ok)}
+.fix label{font-weight:700;cursor:pointer}
+.fix dl{display:grid;grid-template-columns:5em 1fr;gap:6px 10px;margin:8px 0 0;font-size:14px}
+dt{color:var(--muted)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.old{color:var(--muted)}
+.new{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:16px;font-weight:700}
+.fix p{margin:8px 0 0;font-size:13px;color:var(--muted)}
+button{min-height:36px;padding:0 12px;border:1px solid var(--accent);border-radius:6px;background:none;color:var(--accent);font:700 13px var(--body);cursor:pointer}
+button:hover{background:var(--accent-soft)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fix li:has(:checked) label{color:var(--ok)}.fix li:has(:checked) dl,.fix li:has(:checked) p{opacity:.6}
+.keep{margin-top:36px;font-size:14px}
+@media (max-width:520px){.fix dl{grid-template-columns:1fr;gap:2px}.fix dt:not(:first-child){margin-top:6px}}
+</style>
+</head>
+<body>
+<main>
+<a href="./">← 연성회 허브</a>
+<h1>개인신상표 수정 목록</h1>
+<p class="lede">신상표를 가공할 때 고칠 내용입니다. 복사를 눌러 붙여 넣고, 고친 항목에 표시하세요.</p>
+<div class="bar"><span id="count" role="status">고친 항목 0 / 8</span></div>
+<section><h2>꼭 고칠 곳</h2>
+<p class="lede">2016년 칸의 소속과 나이입니다.</p>
+<ol class="fix">
+  <li><input type="checkbox" id="role1"><div><label for="role1">2016년 · 이정호 소속</label>
+    <dl><dt>지금</dt><dd class="old">연성회 교수 (총괄)</dd><dt>바꿀 문구</dt><dd class="new"><span>연성회 인도자</span><button type="button" aria-label="2016년 · 이정호 소속 문구 복사">복사</button></dd></dl><p>정본의 호칭은 인도자입니다. 홈페이지 운영진에도 인도자로 나옵니다.</p></div></li>
+  <li><input type="checkbox" id="role2"><div><label for="role2">2016년 · 윤선희 소속</label>
+    <dl><dt>지금</dt><dd class="old">연성회 신도 0번</dd><dt>바꿀 문구</dt><dd class="new"><span>연성회</span><button type="button" aria-label="2016년 · 윤선희 소속 문구 복사">복사</button></dd></dl><p>공식 직책이 없는 인물이라 소속이나 번호를 적지 않습니다. 이 문구는 제안입니다.</p></div></li>
+  <li><input type="checkbox" id="role3"><div><label for="role3">2016년 · 고예진 소속</label>
+    <dl><dt>지금</dt><dd class="old">연성회 교육팀 (원로회)</dd><dt>바꿀 문구</dt><dd class="new"><span>연성회 모집팀 (원로회)</span><button type="button" aria-label="2016년 · 고예진 소속 문구 복사">복사</button></dd></dl><p>고예진은 모집과 입교 안내를 맡습니다. 교육은 한상훈의 일입니다.</p></div></li>
+  <li><input type="checkbox" id="role4"><div><label for="role4">2016년 · 한상훈 소속</label>
+    <dl><dt>지금</dt><dd class="old">연성회 봉사팀 (원로회)</dd><dt>바꿀 문구</dt><dd class="new"><span>연성회 교육팀 (원로회)</span><button type="button" aria-label="2016년 · 한상훈 소속 문구 복사">복사</button></dd></dl><p>홈페이지와 여명 소식지에도 교육 담당으로 나옵니다.</p></div></li>
+  <li><input type="checkbox" id="age1"><div><label for="age1">2016년 · 한상훈 나이</label>
+    <dl><dt>지금</dt><dd class="old">당시나이 : 45세</dd><dt>바꿀 문구</dt><dd class="new"><span>당시 나이 : 44세</span><button type="button" aria-label="2016년 · 한상훈 나이 문구 복사">복사</button></dd></dl><p>생일이 12월 5일이라 2016년 10월 30일에는 44세입니다. 다른 여섯 명은 이 날짜 기준으로 맞습니다.</p></div></li>
+</ol>
+</section>
+<section><h2>함께 고치면 좋은 곳</h2>
+<ol class="fix">
+  <li><input type="checkbox" id="age2"><div><label for="age2">1999년 · 한상훈 나이</label>
+    <dl><dt>지금</dt><dd class="old">당시 나이 : 28세</dd><dt>바꿀 문구</dt><dd class="new"><span>당시 나이 : 27세</span><button type="button" aria-label="1999년 · 한상훈 나이 문구 복사">복사</button></dd></dl><p>12월 5일 전에는 27세입니다. 윤선희의 34세는 11월 2일 전이어야 맞아서, 두 사람의 기준 날짜가 서로 다릅니다.</p></div></li>
+  <li><input type="checkbox" id="small1"><div><label for="small1">2016년 · 나이 줄 띄어쓰기</label>
+    <dl><dt>지금</dt><dd class="old">당시나이</dd><dt>바꿀 문구</dt><dd class="new"><span>당시 나이</span><button type="button" aria-label="2016년 · 나이 줄 띄어쓰기 문구 복사">복사</button></dd></dl><p>1999년 칸과 표기를 맞춥니다. 일곱 명 모두 해당합니다.</p></div></li>
+  <li><input type="checkbox" id="small2"><div><label for="small2">2016년 · 김병철 소속 띄어쓰기</label>
+    <dl><dt>지금</dt><dd class="old">연성회  봉사팀 (원로회)</dd><dt>바꿀 문구</dt><dd class="new"><span>연성회 봉사팀 (원로회)</span><button type="button" aria-label="2016년 · 김병철 소속 띄어쓰기 문구 복사">복사</button></dd></dl><p>“연성회” 뒤가 두 칸 띄어져 있습니다.</p></div></li>
+</ol>
+</section>
+<section><h2>가공할 때 지킬 것</h2>
+<ul>
+  <li>이 자료는 게임 후반에 보여 줍니다. 지금 표를 그대로 쓰지 않습니다.</li>
+  <li>신도 번호는 누구에게도 적지 않습니다. 번호는 플레이어가 다른 기록에서 찾아야 합니다.</li>
+  <li>소속이 헷갈리면 정본을 따릅니다.</li>
+</ul>
+</section>
+<p class="keep"><b>그대로 둘 곳:</b> 이름, 사진, 생년월일, 1999년의 학과와 동아리, 문재성(관리팀)과 한미정(재정팀)의 소속, 나머지 여섯 명의 나이.</p>
+<p class="lede">표시한 내용은 이 브라우저에만 저장됩니다. 정리일 2026-12-21.</p>
+</main>
+<script>
+var boxes=[].slice.call(document.querySelectorAll(".fix input")),KEY="saimun-admin-profile",done=[];
+try{done=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+function count(){document.getElementById("count").textContent="고친 항목 "+boxes.filter(function(b){return b.checked}).length+" / "+boxes.length}
+boxes.forEach(function(b){b.checked=done.indexOf(b.id)>=0;b.addEventListener("change",function(){
+  count();try{localStorage.setItem(KEY,JSON.stringify(boxes.filter(function(x){return x.checked}).map(function(x){return x.id})))}catch(e){}})});
+count();
+document.querySelectorAll(".new button").forEach(function(b){b.addEventListener("click",function(){
+  var t=b.previousElementSibling;function say(m){b.textContent=m;setTimeout(function(){b.textContent="복사"},1500)}
+  function pick(){getSelection().selectAllChildren(t);say("글자를 선택했습니다")}
+  navigator.clipboard?navigator.clipboard.writeText(t.textContent).then(function(){say("복사했습니다")},pick):pick();
+})});
+</script>
+</body>
+</html>
