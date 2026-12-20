@@ -63,7 +63,6 @@
 .res-docs{padding:0}.res-docs h2{padding:1.1rem 1.2rem .75rem;margin:0}
 .res{padding:1rem 1.2rem;border-top:1px solid #eef0f1}
 .res-title{font-size:1.06rem;font-weight:700;color:#191919}
-.res-url{font-size:.8125rem;color:var(--pa)}
 .res-desc{color:#555;font-size:.9rem}
 /* 메일 */
 .mail-box{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:1rem;align-items:start}
@@ -78,6 +77,8 @@
 .mail-list li a:hover{background:#f7f9f8}
 .mail-list .unread{font-weight:700;color:#191919}
 .mail-list .unread .dot{width:.625rem;height:.625rem;border-radius:50%;background:var(--pb)}
+.mail-pre{font-weight:400;color:var(--sub)}
+.res-none{padding:1.5rem;line-height:1.7}
 .mail-list .date{font-size:.8125rem;font-weight:400;color:var(--sub)}
 .mail-body{padding:1.5rem 1.75rem;min-width:0}
 .mail-back{display:inline-flex;align-items:center;min-height:2rem;font-size:.875rem;color:var(--sub);text-decoration:none}.mail-back:hover{text-decoration:underline}
@@ -98,7 +99,6 @@
 .login-card .field input:focus{border-color:var(--pa)}
 .login-card .btn{width:100%;min-height:3rem;font-size:1rem}
 .login-card .msg{margin-top:.6rem;color:#c62828}
-.login-card .note{margin-top:.5rem;font-size:.82rem;color:var(--sub)}
 .login-links{display:flex;justify-content:center;gap:1.4rem;margin-top:1rem;font-size:.85rem}
 .login-links a{color:var(--sub);text-decoration:none}.login-links a:hover{text-decoration:underline}
 /* 배치는 화면이 아니라 브라우저 창의 폭(win)을 따른다. 창 크기를 바꿔도 깨지지 않게 하기 위해서다 */
@@ -125,3 +125,4 @@
   .p-head{flex-direction:row;align-items:center;gap:1.2rem;padding-top:.6rem;padding-bottom:.5rem}.p-head .p-logo img{width:7.5rem}.p-search{flex:1;height:2.75rem}
   .p-menu nav a,.p-menu .off,.p-top .who a{padding-top:.55rem;padding-bottom:.55rem}
 }
+.mail-go{margin-top:1.5rem}

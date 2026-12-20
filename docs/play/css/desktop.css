@@ -8,16 +8,12 @@
 .d-icons{position:absolute;left:1rem;top:1rem;bottom:3.5rem;display:grid;gap:.5rem;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,5.4rem);grid-auto-columns:5.6rem}
 .d-icon{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;border:1px solid transparent;border-radius:8px;background:transparent;color:#fff;font-size:.8125rem;text-shadow:0 1px 3px #000}
 .d-icon>span:last-child{padding:.05rem .4rem;border-radius:4px;background:rgba(6,10,16,.62)}
-.d-icon:hover:not(:disabled){background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}
-.d-icon:disabled{opacity:.55}
+.d-icon:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25)}
 .d-glyph{width:2.5rem;height:2.5rem;border-radius:10px;background:#8fb2d6;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .g-browser{background:radial-gradient(circle at 50% 50%,#fff 0 18%,#4a7fd1 20% 60%,#2a4f96 62%)}
-.g-doc{background:linear-gradient(#f4f1e8,#d8d2c0)}
-.g-pic{background:linear-gradient(160deg,#9ed0a4,#4f8f78)}
-.g-bin{background:linear-gradient(#aeb7c2,#6f7a88)}
 .taskbar{position:absolute;left:0;right:0;bottom:0;height:3rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:0 .6rem;background:rgba(10,16,24,.88);border-top:1px solid rgba(255,255,255,.14);z-index:5}
 .tb-left,.tb-right{display:flex;align-items:center;gap:.5rem}
-.tb-start{white-space:nowrap;padding:.3rem .8rem;border-radius:6px;background:#2a4f96;font-weight:700;letter-spacing:.1em;font-size:.85rem}
+.tb-start{white-space:nowrap;padding:.3rem .5rem;font-weight:700;letter-spacing:.1em;font-size:.85rem}
 .tb-task,.tb-btn{padding:.3rem .7rem;border:1px solid rgba(255,255,255,.25);border-radius:6px;background:rgba(255,255,255,.08);color:#fff;font-size:.8125rem}
 .tb-task[aria-pressed="true"]{background:rgba(255,255,255,.2)}
 .tb-task[hidden]{display:none}
@@ -57,6 +53,30 @@
 .bw-back{width:2.1rem;height:2rem;border:1px solid #b5bacd;border-radius:6px;background:#fff;font-size:1rem}
 .bw-back:disabled{opacity:.4}
 .bw-addr{flex:1;padding:.35rem .8rem;border:1px solid #b5bacd;border-radius:999px;background:#fff;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bw-marks{display:flex;gap:.3rem}
+.bw-marks button{padding:0 .7rem;min-height:2rem;border:1px solid #b5bacd;border-radius:6px;background:#fff;color:#1c2033;font-size:.8125rem;white-space:nowrap}
+.bw-marks button:hover{background:#eef1fa}
+/* 취재 수첩: 브라우저 위에 떠 있어, 보면서 적을 수 있다 */
+.nb{left:auto;right:1.5rem;top:auto;bottom:.8rem;width:23rem;height:min(34rem,calc(100% - 8.5rem));margin:0;background:#fffdf6}
+.nb-in{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;padding:1rem 1.2rem;line-height:1.65;font-size:.9375rem}
+.nb-in h2,.nb-in label,.nb-in summary{margin:0 0 .3rem;font-size:.8125rem;font-weight:700;color:#7a3a2c}
+.nb-in details+h2,.nb-in p+label{margin-top:1rem}.nb-in summary{cursor:pointer}.nb-in p+p{margin-top:.35rem}
+.note-ic{flex:none;width:2.5rem;height:2.5rem}.tb-note .note-ic{width:1.25rem;height:1.25rem}
+.tb-note{display:inline-flex;align-items:center;gap:.35rem}.tb-btn[aria-pressed="true"]{background:rgba(255,255,255,.24)}
+.nb-tabs{flex:none;display:flex;background:#f1e8d6;border-bottom:1px solid #d9c9a8}
+.nb-tabs button{flex:1;min-height:2.75rem;border:0;border-bottom:3px solid transparent;background:none;color:#5d5648;font-size:.875rem}
+.nb-tabs button[aria-pressed="true"]{border-color:#8a2f2a;color:#7a2b26;font-weight:700}
+.nb-in .hint-top{margin-top:1rem}.nb-in .hint-bar{flex:none;margin:.2rem 0 .7rem}.hint-now h3{font-size:1rem}
+/* 새 메일 알림 */
+.toast-slot{position:absolute;left:1rem;bottom:4rem;z-index:6;max-width:calc(100% - 2rem)}
+.toast{display:flex;border-radius:10px;background:#fff;color:#1c2033;box-shadow:0 10px 34px rgba(0,0,0,.45);border-left:5px solid #0fa050;animation:bw-in .35s .6s cubic-bezier(.2,.8,.2,1) both}
+.toast button{border:0;background:none;color:inherit;text-align:left}
+.toast [data-final]{display:grid;gap:.15rem;padding:.8rem .4rem .8rem 1rem;font-size:.875rem}.toast b{font-size:.9375rem}.toast [data-final]:hover b{text-decoration:underline}
+.toast-x{width:2.75rem;font-size:1.2rem}
+.nb-in textarea{flex:1 0 7rem;width:100%;resize:none;padding:.6rem .7rem;border:1px solid #948a78;border-radius:6px;background:#fff;color:inherit;font:inherit}
+.nb-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.3rem 1rem;font-size:.8125rem;color:#5d5648}
+.nb-foot button{padding:.3rem 0;border:0;background:none;color:#5d5648;font-size:.8125rem;text-decoration:underline}
+.nb-foot button.sure{color:#a32a20;font-weight:700}
 /* min-height:0 이 없으면 사이트의 min-height:100vh 때문에 창보다 길어져 아래쪽이 잘린다 */
 .bw .bw-view{min-height:0;display:flex;flex-direction:column}
 /* 내용이 짧아도 바닥글은 창 맨 아래에 붙는다 */
@@ -65,7 +85,6 @@
 .bw-view{flex:1;border-radius:0 0 9px 9px;clip-path:inset(0 round 0 0 9px 9px);overflow:auto;position:relative;background:#fff}
 .bw-page:focus{outline:none}
 .bw-view [data-site]{min-height:0}
-.bw-view .help-fab{display:none}
 .bw-view .skip{display:none}
 .bw-view[data-site="portal"]{background:#f5f6f8}
 /* 스크롤 막대(15px)가 생기거나 없어져도 내용의 위치가 움직이지 않게, 창 너비를 기준으로 자리를 잡는다 */
@@ -76,14 +95,14 @@
 .bw-view[data-site="yeonseong"]{background:#fff8ec}
 /* 작은 화면: 창을 꽉 채우고 크기 조절은 끈다. js/window.js 의 같은 조건과 함께 고친다 */
 @media (max-width:900px),(max-height:500px){
-  .bw{left:0;right:0;top:0;bottom:0;max-width:none;max-height:none;border:0;border-radius:0}
+  .bw,.nb{left:0;right:0;top:0;bottom:0;width:auto;height:auto;max-width:none;max-height:none;border:0;border-radius:0}
   .bw>.bw-bar,.bw>.bw-view{border-radius:0;clip-path:none}
   .bw-bar{cursor:default}.bw-max,.win>.wh{display:none}
 }
 @media (max-width:760px),(pointer:coarse){
   .bw-bar{padding-top:0;padding-bottom:0}
   .bw-m,.bw-x,.bw-back{width:2.75rem;height:2.75rem}
-  .taskbar button{min-height:2.75rem}
+  .taskbar button,.bw-marks button,.nb-foot button,.nb-in summary{min-height:2.75rem}.nb-in summary{line-height:2.75rem}
 }
 @media (max-width:760px){.tb-btn{padding:.3rem .45rem}}
 /* 낮은 화면: 제목줄과 주소줄을 한 줄로 합친다 */
@@ -91,6 +110,7 @@
   .bw{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr)}
   .bw-tool{grid-area:1/1;padding-top:.2rem;padding-bottom:.2rem}.bw-bar{grid-area:1/2;padding:0 .3rem}.bw-view{grid-area:2/1/3/3}
   .bw-title{display:none}
+  .nb{display:flex}.nb .bw-title{display:block}
 }
 /* 결말 */
 .crumb{font-size:.85rem;color:#9aa3b5;margin-bottom:2.2rem}

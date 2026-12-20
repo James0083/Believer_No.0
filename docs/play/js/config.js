@@ -26,7 +26,7 @@ window.SAIMUN_CONFIG = {
     from: null,                 /* 윤선희 첫 메일 발신 주소 */
     to: null,
     subject: null,
-    date: null,
+    date: "2016.10.29 (토)",    /* 서지혜가 사라진 다음날, 토요일. 박수철은 다음날 일요일에 잠입한다(사용자 결정). 일자는 연성회 소식 날짜에 맞춘 제안 */
     homepageAddress: null       /* 메일 본문 마지막 줄의 홈페이지 주소 */
   },
   member: {
@@ -38,7 +38,7 @@ window.SAIMUN_CONFIG = {
     authCode: null,             /* 인증 코드 */
     requiredMaterialKeys: []    /* 모아야 하는 세 사망 자료의 키(미정) */
   },
-  recontact: { body: null, time: null, medium: null },   /* 재연락 문자 */
+  recontact: { date: "2016.10.28 (금)", time: null },   /* 재연락 문자. 본문은 content.js */
   /* 결말: 모든 사건을 추리하고 박수철이 납치된 곳을 찾았을 때 열린다. 값이 정해지면 previewWhenUnset을 false로. */
   ending: {
     requiredClueKeys: [],       /* 모두 확인해야 하는 단서의 키(미정) */

@@ -11,7 +11,6 @@ window.WIN = (function () {
 
   function state(el) { var k = el.getAttribute("data-win"); return G[k] || (G[k] = {}); }
   function area(el) {
-    if (el.tagName === "DIALOG") return { x: 0, y: 0, w: document.documentElement.clientWidth, h: window.innerHeight };
     var r = el.parentNode.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height };
   }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(v, hi)); }
@@ -76,5 +75,5 @@ window.WIN = (function () {
   });
   function all() { document.querySelectorAll(".win").forEach(function (el) { state(el).fit = true; place(el); }); }   /* 화면 크기가 바뀌면 아래쪽이 잘리지 않게 올린다 */
   window.addEventListener("resize", all);
-  return { handles: handles, place: place, reset: function (k) { delete G[k]; } };
+  return { handles: handles, place: place, small: function () { return small.matches; }, reset: function (k) { delete G[k]; } };
 })();

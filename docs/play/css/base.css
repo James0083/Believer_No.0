@@ -25,25 +25,16 @@ dialog :focus-visible{outline-color:#7a3f12}
 .field input{padding:.65rem .75rem;border:1px solid #8a8a8a;border-radius:6px;background:#fff;color:#111;width:100%}
 .btn{display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1.1rem;border-radius:8px;border:1px solid transparent;text-decoration:none;font-weight:600;background:#222;color:#fff}
 .msg{min-height:1.4em;font-size:.9rem}
-dialog#help[open]{display:flex}
-dialog#help{overflow:visible;max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);border:0;border-radius:12px;padding:0;max-width:min(30rem,calc(100vw - 2rem));width:100%;background:#fffdf8;color:#1d1b18;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-dialog#help.win-set{max-width:none;max-height:none;margin:0}
-dialog#help::backdrop{background:rgba(10,12,18,.55)}
-.help-in{flex:1;min-width:0;overflow:auto;padding:1.4rem;border-radius:12px}
-.help-in [data-win-bar]{margin:-1.4rem -1.4rem 0;padding:1.4rem 1.4rem 0}
-.help-in h2{font-size:1.1rem;margin-bottom:.8rem}
 .hint-top{display:flex;justify-content:space-between;align-items:baseline}
-.help-in .hint-top h2{font-size:1.2rem;margin:0}
 .hint-num{font-size:.9rem;font-weight:600;font-variant-numeric:tabular-nums;color:#7a4b1c}
 .hint-bar{display:flex;gap:4px;margin:.7rem 0 1.1rem}
 .hint-bar i{flex:1;height:6px;border-radius:3px;background:#e5dccb}
 .hint-bar .on{background:#c07a2c}.hint-bar .now{background:repeating-linear-gradient(135deg,#e7b877 0 4px,#f3dcb8 4px 8px)}
-.hint-lbl{font-size:.8125rem;font-weight:600;color:#7a5c3c}
 .hint-now{padding:1rem 1.1rem 1.1rem;border:1px solid #e2cfa9;border-radius:10px;background:#fff7e4}
 .hint-now h3{margin:.1rem 0 .5rem;font-size:1.08rem}
 .hint-part{font-size:.85rem;font-weight:600;color:#7a4b1c}
 .hint-none{font-size:.9rem;color:#6a5a47}
-.help-in ol{margin:0;padding-left:1.3rem;list-style:decimal;display:grid;gap:.45rem;font-size:.95rem}
+.nb-in ol{margin:0;padding-left:1.3rem;list-style:decimal;display:grid;gap:.45rem;font-size:.95rem}
 .hint-more{margin-top:.9rem;min-height:44px;background:#7a3f12}
 .hint-past{margin-top:1.1rem}
 .hint-past details{border-bottom:1px solid #eadfcb}
@@ -55,5 +46,8 @@ dialog#help::backdrop{background:rgba(10,12,18,.55)}
 .hint-past small{color:#7a6a55}
 .hint-mark{color:#a35f14;font-weight:700}
 .hint-left{margin-top:1rem;font-size:.875rem;color:#6a5a47}
-.hint-end{margin-top:1rem;text-align:right}.hint-end .btn{min-height:44px}
-.help-fab{position:fixed;right:1rem;bottom:1rem;z-index:50;padding:.6rem .95rem;border-radius:999px;border:1px solid rgba(0,0,0,.25);background:#fff;color:#222;box-shadow:0 4px 14px rgba(0,0,0,.2);font-weight:600}
+
+/* 아직 만들고 있는 자리를 알리는 문구 */
+.draft-note{margin-top:.8rem;font-size:.85rem;line-height:1.6}
+.draft-note b,.draft-box b{display:inline-block;padding:.05rem .45rem;border:1px solid currentColor;border-radius:4px;font-size:.75rem}
+.draft-box p+p{margin-top:.5rem}
