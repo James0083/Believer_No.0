@@ -25,7 +25,7 @@
   function brand(label, href) {
     return '<a class="brand" href="' + (href || "#/") + '"><img src="assets/mark-saimun.svg" alt="" width="24" height="29"><span>' + (label || "사이문 SAIMUN") + "</span></a>";
   }
-  function helpFab() { return '<button class="help-fab" type="button" data-help>도움말</button>'; }
+  function helpFab() { return '<button class="help-fab" type="button" data-help><span aria-hidden="true">💡</span> 힌트</button>'; }
 
   function authForm(id, title, note, pwLabel) {
     return '<form class="y-box" data-auth="' + id + '" novalidate><h2>' + title + "</h2>" + (note ? "<p>" + note + "</p>" : "") +
@@ -61,7 +61,7 @@
   var MARK = '<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M.5 7L8.5.5V21L.5 27ZM12.5 10L19.5 3V21L12.5 27.5Z"/></svg>';
   var ARROW = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10h15M12 5l5 5-5 5"/></svg>';
   var BACK = ARROW.replace("<svg ", '<svg class="back" ');
-  function eBrand() { return '<a class="e-brand" href="#/shelf">' + MARK + "<span>사이문</span><small>SAIMUN</small></a>"; }
+  function eBrand() { return '<a class="e-brand" href="#/cover" aria-label="사이문, 시작 화면으로">' + MARK + "<span>사이문</span><small>SAIMUN</small></a>"; }
   function sndBtn() {
     var on = Sound.on(), pos = Math.round(Sound.level() * 100);
     return '<div class="snd-box"><button class="snd" type="button" data-sound aria-pressed="' + on + '" aria-label="배경음악"><span class="snd-label" aria-hidden="true">소리 ' + (on ? "켜짐" : "꺼짐") + '</span>' +
@@ -91,12 +91,15 @@
     try { var r = fn.call(el); if (r && r.catch) r.catch(denied); } catch (err) { denied(); }
   }
 
-  function preload() { ["cover-glass", "wordmark", "shelf-wall", "case-01-book", "case-01-cover", "case-01-photo", "linen", "ribbon", "case-desk"].forEach(function (n) { new Image().src = "assets/" + n + ".webp"; }); }
+  function preload() { ["cover-door", "shelf-wall", "case-01-book", "case-01-cover", "case-01-photo", "linen", "ribbon", "case-desk"].forEach(function (n) { new Image().src = "assets/" + n + ".webp"; }); }
   views.cover = function () {
     preload();
-    var word = '<img src="assets/wordmark.webp" alt="" width="1838" height="406">';
+    /* 한 장의 그림을 두 문짝이 반씩 보여 준다. 세로 화면은 같은 그림을 부위별로 잘라 다시 배치한다 */
+    function cut(name, box) { return '<svg class="' + name + '" viewBox="' + box + '" preserveAspectRatio="none"><image href="assets/cover-door.webp" width="1672" height="941"/></svg>'; }
+    var art = '<div class="pane"><img class="wide" src="assets/cover-door.webp" alt="" draggable="false"><div class="tall">' +
+      cut("ground", "195 552 1282 388") + cut("upper", "54 1 1564 43") + cut("figure", "54 0 1564 301") + cut("letters", "178 283 1316 283") + "</div></div>";
     return { site: "saimun", name: "cover", html:
-      '<main class="cover"><div class="door l" aria-hidden="true">' + word + '</div><div class="door r" aria-hidden="true">' + word + "</div>" +
+      '<main class="cover"><div class="door l" aria-hidden="true">' + art + '</div><div class="door r" aria-hidden="true">' + art + "</div>" +
       '<div class="cover-top"><span class="e-brand">' + MARK + "<span>사이문</span></span>" + sndBtn() + "</div>" +
       '<h1>SAIMUN</h1>' +
       '<div class="cover-foot"><p class="cover-fs"><strong>이 사건은 전체 화면으로 진행됩니다.</strong><span>사건을 열면 자동으로 바뀌고, Esc를 누르면 돌아옵니다.</span></p>' +
@@ -253,6 +256,7 @@
   });
 
   views.portalMailFirst = mailGuard(function () {
+    reach("mail");
     var m = X.firstMail, hp = C.mail.homepageAddress;
     var homepage = hp ? esc(hp) : esc(m.homepageLine);
     return { site: "portal", html: portalShell('<p><a href="#/portal/mail">← 받은메일함</a></p><article class="card mail-body"><div class="mail-head"><dl>' +
@@ -309,7 +313,7 @@
   });
   function mPage(key, title, body) {
     return memberGuard(function () {
-      markSeen(key);
+      markSeen(key); if (MEMBER_KEYS.every(function (k) { return seenKeys().indexOf(k) >= 0; })) reach("records");
       return { site: "yeonseong", html: yShell('<main class="y-main"><p><a href="#/yeonseong/member">← 신도 전용</a></p><h1>' + title + "</h1>" + body + "</main>", "member") };
     });
   }
@@ -326,6 +330,32 @@
   /* 후반 보관함 */
   function seenKeys() { try { return JSON.parse(ls("saimun.seen") || "[]"); } catch (e) { return []; } }
   function markSeen(k) { var s = seenKeys(); if (s.indexOf(k) < 0) { s.push(k); ls("saimun.seen", JSON.stringify(s)); } }
+  /* ---------- 진행도 ----------
+     지나온 단계를 저장한다. 가장 멀리 간 단계의 바로 다음이 "지금 단계"이고, 힌트는 여기까지만 보여 준다 */
+  var MEMBER_KEYS = ["roster", "confession", "messages", "recording", "recontact"];
+  var VAULT_KEYS = ["journal", "siblings", "after-mijeong", "after-jaeseong", "records", "photos"];
+  function readList(k) { try { return JSON.parse(ls(k) || "[]"); } catch (e) { return []; } }
+  function reach(id) { var d = readList("saimun.progress"); if (d.indexOf(id) < 0) { d.push(id); ls("saimun.progress", JSON.stringify(d)); } }
+  function seeVault(id) {
+    markSeen("vault:" + id); var s = seenKeys();
+    if (VAULT_KEYS.every(function (k) { return s.indexOf("vault:" + k) >= 0; })) reach("secret");
+  }
+  function progress() {
+    /* 이 기능을 넣기 전에 이미 열어 둔 화면도 반영한다 */
+    if (ss("saimun.portal") === "1") reach("portal");
+    if (ss("saimun.member") === "1") reach("member");
+    if (ls("saimun.vault") === "1") reach("vault");
+    if (ss("saimun.end.choice")) reach("ending");
+    var d = readList("saimun.progress"), now = 0;
+    X.hints.forEach(function (h, i) { if (d.indexOf(h.id) >= 0) now = i + 1; });
+    return { done: d, now: now, total: X.hints.length };
+  }
+  function partOf(id) {
+    var s = seenKeys();
+    if (id === "records") return [MEMBER_KEYS.filter(function (k) { return s.indexOf(k) >= 0; }).length, MEMBER_KEYS.length];
+    if (id === "secret") return [VAULT_KEYS.filter(function (k) { return s.indexOf("vault:" + k) >= 0; }).length, VAULT_KEYS.length];
+    return null;
+  }
   function materialsOk() {
     var req = C.vault.requiredMaterialKeys || [];
     if (!req.length) return preview();
@@ -351,15 +381,18 @@
   function vWrap(title, body) { return { site: "yeonseong", html: yShell('<main class="y-main"><p><a href="#/yeonseong/vault">← 후반 보관함</a></p><h1>' + title + "</h1>" + body + "</main>", "member") }; }
   function gated(id, title, note, body) {
     var ok = ss("saimun.auth." + id) === "1";
+    if (ok) seeVault(id);
     return ok ? body : authForm(id, title, note);
   }
   views.vJournal = vaultGuard(function () {
     return vWrap("기도일지", gated("journal", "본인 계정으로 열기", "이 기록은 작성한 본인의 계정으로만 열립니다. 관리자 계정으로도 열리지 않습니다.", pending()));
   });
   views.vRecords = vaultGuard(function () {
+    seeVault("records");
     return vWrap("관련 기록", pending());
   });
   views.vPhotos = vaultGuard(function () {
+    seeVault("photos");
     var ph = ["사진 1", "사진 2", "사진 3"].map(function (t) { return '<figure class="photo-slot"><div class="photo-box" role="img" aria-label="' + t + ' 자리, 이미지 미정">[이미지 미정]</div><figcaption>' + t + " " + PEND + "</figcaption></figure>"; }).join("");
     return vWrap("증거물 사진", '<div class="photo-grid">' + ph + "</div>");
   });
@@ -414,7 +447,7 @@
       '<div class="desk"><h1 class="sr-only">데스크탑</h1>' + icons +
       '<div class="bw-slot"></div>' +
       '<div class="taskbar"><div class="tb-left"><span class="tb-start">사이문</span><button class="tb-task" type="button" data-tb-browser aria-pressed="false" hidden>브라우저</button></div>' +
-      '<div class="tb-right"><button class="tb-btn" type="button" data-fs-toggle>전체 화면</button><button class="tb-btn" type="button" data-help>도움말</button><button class="tb-btn" type="button" data-leave-desktop>사건 화면으로</button><span class="tb-clock" aria-label="현재 시각">' + clockText() + "</span></div></div></div>" };
+      '<div class="tb-right"><button class="tb-btn" type="button" data-fs-toggle>전체 화면</button><button class="tb-btn" type="button" data-help><span aria-hidden="true">💡</span> 힌트</button><button class="tb-btn" type="button" data-leave-desktop>사건 화면으로</button><span class="tb-clock" aria-label="현재 시각">' + clockText() + "</span></div></div></div>" };
   };
   function bwHtml() {
     var v = resolve(B.path);
@@ -522,6 +555,7 @@
       return views.portalHome();
     }
     if (a === "yeonseong") {
+      reach("home");
       var b = p[1] || "";
       var map = { "": "yHome", about: "yAbout", people: "yPeople", service: "yService", education: "yEducation", dawn: "yDawn", confession: "yConfession", member: "yMember", vault: "yVault" };
       if (b === "member" && p[2]) {
@@ -555,7 +589,7 @@
 
   /* ---------- 화면 사이 모션 ----------
      앞으로 갈 때와 되돌아갈 때가 같은 모션이고, 되돌아갈 때는 거꾸로 재생한다.
-     표지 ↔ 책장: 문이 열리고 닫힌다 · 책장 ↔ 사건책: 책이 나와 펼쳐지고, 덮여 꽂힌다 · 사건책 ↔ 데스크탑: 책장 속으로 다가가고 물러난다 */
+     표지 ↔ 책장: 문이 열리고 닫힌다 · 책장 ↔ 사건책: 책이 나와 펼쳐지고, 덮여 꽂힌다 · 사건책 ↔ 데스크탑: 책 속 사진으로 다가가고 물러난다 */
   var motion = null;   /* 진행 중인 모션을 끝 상태로 정리하는 함수 */
   function endMotion() { var f = motion; motion = null; if (f) f(); }
   function runMotion(ms, finish) { motion = finish; setTimeout(function () { if (motion === finish) endMotion(); }, ms); }
@@ -574,8 +608,11 @@
     app.appendChild(cv);
     if (!back) paint(v, true);
     void cv.offsetWidth;
+    var under = stage.firstElementChild.firstElementChild;
+    var rise = under.animate([{ transform: "scale(.952)", filter: "brightness(.75)" }, { transform: "none", filter: "none" }], { duration: 1500, easing: "cubic-bezier(.3,0,.2,1)", direction: back ? "reverse" : "normal", fill: "both" });
     setTimeout(function () { cv.classList.toggle("parted", !back); }, 40);
-    runMotion(1230, function () {
+    runMotion(1570, function () {
+      rise.cancel();
       if (back) {
         paint(v, true);
         var now = stage.querySelector(".cover"); now.classList.add("opening"); void now.offsetWidth; now.classList.remove("opening");
@@ -621,8 +658,9 @@
     var y = window.scrollY; layer.appendChild(stage.firstElementChild); if (y) layer.firstElementChild.style.marginTop = -y + "px";
     app.insertBefore(layer, stage); paint(v, true); stage.classList.add("diving");
     var book = (back ? stage : layer).querySelector(".opened"), desk = (back ? layer : stage).querySelector(".desk");
-    /* 오른쪽 면의 한가운데로 다가가면 그 자리에서 데스크탑이 화면 가득 커진다 */
-    var p = book.querySelector(".leaf-page").getBoundingClientRect(), o = book.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    /* 왼쪽 면의 사건 사진으로 다가가면 그 안에서 데스크탑이 화면 가득 커진다. 사진이 없는 좁은 화면에서는 오른쪽 면으로 다가간다 */
+    var p = book.querySelector(".leaf-left img").getBoundingClientRect(); if (!p.width) p = book.querySelector(".leaf-page").getBoundingClientRect();
+    var o = book.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
     var cx = p.left + p.width / 2, cy = p.top + p.height / 2, k = Math.max(W / p.width, H / p.height), dx = W / 2 - cx, dy = H / 2 - cy;
     book.style.transformOrigin = (cx - o.left) + "px " + (cy - o.top) + "px";
     var ease = "cubic-bezier(.55,0,.2,1)";
@@ -633,7 +671,7 @@
     ], 1150, back, function () { book.style.transformOrigin = ""; layer.remove(); stage.classList.remove("diving"); });
   }
 
-  var MOTION = { "cover>shelf": [doors], "shelf>cover": [doors, true], "shelf>case": [turnBook], "case>shelf": [turnBook, true], "case>desktop": [dive], "desktop>case": [dive, true] };
+  var MOTION = { "cover>shelf": [doors], "shelf>cover": [doors, true], "case>cover": [doors, true], "shelf>case": [turnBook], "case>shelf": [turnBook, true], "case>desktop": [dive], "desktop>case": [dive, true] };
   var pend = 0;
   function route() {
     var h = location.hash, v;
@@ -653,7 +691,11 @@
   function msgOf(f) { return f.querySelector(".msg"); }
   document.addEventListener("click", function (e) {
     var t = e.target.closest("button, a");
-    if (!t) return;
+    if (!t) {
+      /* 표지는 소리 조절을 뺀 어디를 눌러도 열린다 */
+      if (e.target.closest(".cover:not(.opening)") && !e.target.closest(".snd-box")) openDoors(false);
+      return;
+    }
     var inB = inBrowser(t);
     if (t.hasAttribute("data-help")) { openHelp(); return; }
     if (t.hasAttribute("data-sound")) {
@@ -675,7 +717,7 @@
     if (t.hasAttribute("data-bw-min")) { bwMin(true); return; }
     if (t.hasAttribute("data-bw-close")) { bwClose(); return; }
     if (t.hasAttribute("data-bw-back")) { var prev = B.stack.pop(); if (prev) { B.path = prev; bwRender(true); } return; }
-    if (t.hasAttribute("data-choice")) { ss("saimun.end.choice", t.getAttribute("data-choice")); route(); return; }
+    if (t.hasAttribute("data-choice")) { ss("saimun.end.choice", t.getAttribute("data-choice")); reach("ending"); route(); return; }
     if (inB && t.tagName === "A") {
       var hh = t.getAttribute("href") || "";
       if (hh.indexOf("#/") === 0) { e.preventDefault(); bwGo(hh); }
@@ -702,17 +744,17 @@
     } else if (f.id === "portal-login") {
       var id = f.querySelector("#pl-id").value, pw = f.querySelector("#pl-pw").value;
       var idOk = C.portal.id == null || id.trim() === C.portal.id;
-      if (idOk && check(C.portal.password, pw)) { ss("saimun.portal", "1"); ss("saimun.portal.id", id.trim()); nav(inB, "#/portal/mail"); }
+      if (idOk && check(C.portal.password, pw)) { ss("saimun.portal", "1"); reach("portal"); ss("saimun.portal.id", id.trim()); nav(inB, "#/portal/mail"); }
       else m.textContent = C.portal.password == null ? "비밀번호 값이 정해지지 않았습니다." : "아이디 또는 비밀번호가 맞지 않습니다.";
     } else if (f.id === "p-search") {
       var q = f.querySelector("#q").value.trim();
       if (q) nav(inB, "#/portal/search/" + encodeURIComponent(q));
     } else if (f.id === "member-login") {
-      if (check(C.member.password, f.querySelector("#ml-pw").value)) { ss("saimun.member", "1"); nav(inB, "#/yeonseong/member"); }
+      if (check(C.member.password, f.querySelector("#ml-pw").value)) { ss("saimun.member", "1"); reach("member"); nav(inB, "#/yeonseong/member"); }
       else m.textContent = C.member.password == null ? "비밀번호 값이 정해지지 않았습니다." : "계정 정보가 맞지 않습니다.";
     } else if (f.id === "vault-gate") {
       if (!materialsOk()) { m.textContent = "아직 확인하지 못한 자료가 있습니다."; return; }
-      if (check(C.vault.authCode, f.querySelector("#vc").value)) { ls("saimun.vault", "1"); refresh(inB); }
+      if (check(C.vault.authCode, f.querySelector("#vc").value)) { ls("saimun.vault", "1"); reach("vault"); refresh(inB); }
       else m.textContent = C.vault.authCode == null ? "인증 코드 값이 정해지지 않았습니다." : "코드가 맞지 않습니다.";
     } else if (f.hasAttribute("data-auth")) {
       var key = f.getAttribute("data-auth");
@@ -722,24 +764,37 @@
     }
   });
 
-  /* ---------- 도움말 3단계 ---------- */
-  var helpStep = 0;
-  function openHelp() {
-    helpStep = 0;
-    var inVault = /vault/.test(location.hash);
-    helpDlg.innerHTML = '<div class="help-in"><h2 id="help-title">도움말</h2><p>필요한 만큼만 펼쳐 보세요.</p><div class="help-steps">' +
-      X.help.map(function (h, i) { return '<button type="button" data-step="' + i + '" aria-disabled="' + (i > 0) + '">' + h.label + "</button>"; }).join("") +
-      '</div><div class="help-out" role="status" aria-live="polite"></div>' + (inVault ? '<p style="font-size:.9rem;margin-top:.6rem">' + esc(X.helpVault) + "</p>" : "") +
-      '<p style="margin-top:1rem;text-align:right"><button type="button" class="btn" data-close>닫기</button></p></div>';
-    helpDlg.showModal();
+  /* ---------- 힌트 ----------
+     지나온 단계의 힌트는 다시 볼 수 있고, 지금 단계의 힌트는 하나씩 연다. 다음 단계부터는 개수만 알려 준다 */
+  function opened() { try { return JSON.parse(ls("saimun.hints") || "{}"); } catch (e) { return {}; } }
+  function tipList(tips) { return "<ol>" + tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>"; }
+  function hintHtml() {
+    var p = progress(), cur = X.hints[p.now], o = opened(), out;
+    out = '<div class="help-in"><div class="hint-top"><h2 id="help-title"><span aria-hidden="true">💡</span> 힌트</h2><span class="hint-num">진행도 ' + p.now + " / " + p.total + "</span></div>" +
+      '<div class="hint-bar" role="progressbar" aria-label="진행도" aria-valuemin="0" aria-valuemax="' + p.total + '" aria-valuenow="' + p.now + '">' +
+      X.hints.map(function (h, i) { return '<i class="' + (i < p.now ? "on" : i === p.now ? "now" : "") + '"></i>'; }).join("") + "</div>";
+    if (cur) {
+      var n = Math.min(o[cur.id] || 0, cur.tips.length), part = partOf(cur.id);
+      out += '<section class="hint-now"><p class="hint-lbl">지금 단계</p><h3>' + esc(cur.goal) + (part ? ' <span class="hint-part">' + part[0] + " / " + part[1] + "</span>" : "") + "</h3>" +
+        '<div role="status" aria-live="polite">' + (n ? tipList(cur.tips.slice(0, n)) : '<p class="hint-none">막혔을 때만 열어 보세요. 아래로 갈수록 더 자세해집니다.</p>') + "</div>" +
+        (n < cur.tips.length ? '<button type="button" class="btn hint-more" data-more>' + (n ? "힌트 하나 더 보기" : "첫 번째 힌트 보기") + " (" + n + "/" + cur.tips.length + ")</button>" : '<p class="hint-none">이 단계의 힌트를 모두 열었습니다.</p>') + "</section>";
+    } else out += '<section class="hint-now"><h3>모든 단계를 마쳤습니다</h3></section>';
+    if (p.now) out += '<section class="hint-past"><p class="hint-lbl">지나온 단계</p>' + X.hints.slice(0, p.now).map(function (h, i) {
+      var ok = p.done.indexOf(h.id) >= 0;
+      return '<details><summary><span class="hint-mark" aria-hidden="true">' + (ok ? "✓" : "–") + "</span>" + (i + 1) + ". " + esc(h.goal) + (ok ? "" : ' <small>건너뜀</small>') + "</summary>" + tipList(h.tips) + "</details>";
+    }).join("") + "</section>";
+    var left = p.total - p.now - 1;
+    if (left > 0) out += '<p class="hint-left"><span aria-hidden="true">🔒</span> 남은 ' + left + "단계는 진행하면 열립니다.</p>";
+    return out + '<p class="hint-end"><button type="button" class="btn" data-close>닫기</button></p></div>';
   }
+  function openHelp() { helpDlg.innerHTML = hintHtml(); helpDlg.showModal(); }
   helpDlg.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b) return;
-    if (b.hasAttribute("data-close") || e.target === helpDlg) { helpDlg.close(); return; }
-    var s = b.getAttribute("data-step"); if (s == null) return;
-    s = +s; if (s > helpStep) return;
-    helpDlg.querySelector(".help-out").textContent = X.help[s].text;
-    if (s === helpStep && helpStep < 2) { helpStep++; helpDlg.querySelector('[data-step="' + helpStep + '"]').setAttribute("aria-disabled", "false"); }
+    if (e.target === helpDlg || e.target.closest("[data-close]")) { helpDlg.close(); return; }
+    if (!e.target.closest("[data-more]")) return;
+    var cur = X.hints[progress().now], o = opened(); if (!cur) return;
+    o[cur.id] = Math.min((o[cur.id] || 0) + 1, cur.tips.length); ls("saimun.hints", JSON.stringify(o));
+    helpDlg.innerHTML = hintHtml();
+    (helpDlg.querySelector("[data-more]") || helpDlg.querySelector("[data-close]")).focus();
   });
 
   route();

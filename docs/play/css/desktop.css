@@ -73,3 +73,11 @@
 .photo-box{display:grid;place-items:center;aspect-ratio:4/3;border:2px dashed #c9a67a;border-radius:10px;background:#fff;color:#8a6f5d}
 .photo-slot figcaption{font-size:.85rem;margin-top:.3rem;color:#8a6f5d}
 @media (prefers-reduced-motion:reduce){.desk-enter .desk,.bw-open,.bw-closing{animation:none!important}}
+
+/* 좁은 화면: 작업 표시줄 글자가 두 줄로 깨지지 않게 한다 */
+@media (max-width:560px){
+  .taskbar{padding-left:.4rem;padding-right:.4rem;gap:.3rem}
+  .taskbar .tb-right{gap:.3rem}
+  .taskbar button{white-space:nowrap;padding-left:.45rem;padding-right:.45rem;font-size:.8rem}
+  .taskbar .tb-clock,.taskbar [data-fs-toggle]{display:none}
+}

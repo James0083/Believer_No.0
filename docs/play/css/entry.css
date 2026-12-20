@@ -31,32 +31,52 @@ body:has([data-site="saimun"]){background:#15100d}
 .snd-vol::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:currentColor}
 .snd[aria-pressed="false"]+.snd-vol{opacity:.6}.snd-vol:hover,.snd-vol:focus-visible{opacity:1!important}
 @keyframes bars{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
-/* 표지: 유리문 두 짝. 글자 SAI 와 MUN 은 각 문짝에 붙어 있어 문과 함께 갈라진다 */
-.cover{--w:min(var(--W),124vw);position:relative;height:100vh;height:100dvh;min-height:26rem;display:flex;flex-direction:column;justify-content:space-between;padding:24px clamp(1.1rem,4.45vw,5.5rem) clamp(1.2rem,6vh,52px);overflow:hidden;isolation:isolate}
-.door{position:absolute;z-index:-1;top:0;bottom:0;width:50%;overflow:hidden;background:url(../assets/cover-glass.webp) no-repeat;background-size:var(--W) auto;will-change:transform}
-.door.l{left:0;background-position:calc(50vw - var(--W)/2) 25%}
-.door.r{right:0;background-position:calc(var(--W)/-2) 25%}
-.door img{position:absolute;top:calc(50% - var(--W)*.0301);width:calc(var(--w)*.71797);max-width:none;height:auto;transform:translateY(-50%)}
-.door.l img{left:calc(50vw - var(--w)*.35078)}
-.door.r img{left:calc(var(--w)*-.35078)}
-.cover-top{display:flex;justify-content:space-between;align-items:center}
+/* 표지: 유리문 두 짝. 한 장의 그림(유리, 사람, SAIMUN)을 문짝이 반씩 나눠 보여 주어 글자도 문과 함께 갈라진다 */
+.cover{position:relative;height:100vh;height:100dvh;min-height:24rem;--gap:clamp(28px,4.45vw,110px);overflow:hidden;isolation:isolate;background:#1b0d0a;color:#fff5df;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.door{position:absolute;z-index:-1;top:0;bottom:0;width:calc(50% + .5px);overflow:hidden;background:#5a2413;will-change:transform}
+.door.l{left:0}.door.r{right:0}
+.pane{position:absolute;top:0;left:0;width:100vw;height:100%;overflow:hidden;isolation:isolate}
+.door.r .pane{left:auto;right:0}
+.pane .wide{display:block;width:100%;height:100%;max-width:none;object-fit:fill}
+/* 색조: 왼쪽은 검붉게, 빛 가까이는 주황으로, 사람과 바닥은 어둡게 */
+.pane::before{content:"";position:absolute;inset:0;z-index:1;mix-blend-mode:overlay;background:radial-gradient(ellipse 15% 29% at 85% var(--head,20%),#110f1bc9 12%,transparent 82%),radial-gradient(ellipse 22% 64% at 81% 73%,#19141bd4 26%,transparent 83%),linear-gradient(0deg,#0e0a1359,transparent 32%),linear-gradient(100deg,#120816ac 0%,#560d188e 24%,#9f241477 44%,#ed542a70 66%,#a543256d 100%)}
+.pane::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(65,35,12,.12),transparent 18%,transparent 54%,rgba(67,34,11,.12) 68%,rgba(55,24,10,.32))}
+/* 문틈의 빛은 천천히 숨 쉬듯 밝아진다 */
+.door::after{content:"";position:absolute;z-index:2;top:0;bottom:0;right:0;width:1.5px;background:#fff0bc;box-shadow:0 0 8px 2px #ffcb78,0 0 28px 5px #ffc15f81;animation:glow 5s infinite ease-in-out}
+.door.r::after{right:auto;left:0}
+@keyframes glow{0%,100%{opacity:.16}50%{opacity:.55}}
+.tall{display:none}
+@media (min-aspect-ratio:2/1){.pane .wide{object-fit:cover;object-position:50% 25%}}
+/* 세로에 가까운 화면: 유리 결, 사람, 글자를 따로 잘라 다시 쌓는다 */
+@media (max-aspect-ratio:13/10){
+  .pane{--head:33%}
+  .pane .wide{display:none}.tall{display:block;position:relative;width:100%;height:100%}
+  .tall svg{position:absolute;left:0;width:100%;max-width:none;overflow:hidden}
+  .tall .ground{top:0;height:100%}
+  .tall .upper{top:0;height:50%;-webkit-mask-image:linear-gradient(#000 42%,transparent 96%);mask-image:linear-gradient(#000 42%,transparent 96%)}
+  .tall .figure{bottom:calc(57% + min(9.6vw,10vh) - 3.8vh);height:min(31vw,30%);-webkit-mask-image:linear-gradient(transparent,#000 20%,#000 79%,transparent);mask-image:linear-gradient(transparent,#000 20%,#000 79%,transparent)}
+  .tall .letters{top:43%;height:min(22vw,22vh);transform:translateY(-50%);-webkit-mask-image:linear-gradient(transparent,#000 8%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 8%,#000 91%,transparent)}
+  .pane::after{background:linear-gradient(#43210e3d,transparent 30%,transparent 48%,#5429073d 55%,#4b260d50 92%)}
+}
+.cover-top{position:absolute;left:var(--gap);right:var(--gap);top:calc(5.55% - 7px);display:flex;justify-content:space-between;align-items:center}
 .cover h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.cover-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem 2rem;padding-top:20px;border-top:1px solid rgba(253,236,205,.38)}
+.cover-foot{position:absolute;left:var(--gap);right:var(--gap);bottom:6.4%;display:flex;justify-content:space-between;align-items:center;gap:1rem 2rem;padding-top:calc(clamp(15px,2.6vh,35px) - 4px);border-top:1px solid #fff1d795}
+.cover-top,.cover-foot{text-shadow:0 1px 10px #522a0973}
 .cover-fs strong{display:block;font-size:.9375rem;font-weight:500}
 .cover-fs span{display:block;font-size:.8125rem;color:#f5dfbb}
 .cover-act{display:flex;align-items:center;gap:.4rem 2rem;justify-content:flex-end}
 .cover-open{display:inline-flex;align-items:center;gap:1.1rem;min-height:44px;padding:0;border:0;background:none;color:inherit;font-size:1rem;font-weight:500;letter-spacing:.02em;white-space:nowrap}
-.cover-open i{display:grid;place-items:center;width:44px;height:44px;border:1px solid currentColor;border-radius:50%;transition:background .2s,color .2s}
+.cover-open i{display:grid;place-items:center;width:clamp(44px,3.1vw,66px);height:clamp(44px,3.1vw,66px);border:1px solid currentColor;border-radius:50%;transition:background .2s,color .2s}
 .cover-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4}
 .cover-open:hover i{background:var(--cream);color:#4a2412}
 /* 문 열림: 안내 글자가 먼저 사라지고, 빛줄기에서 좌우로 갈라지며 뒤의 책장이 드러난다 */
 .cover-top,.cover-foot{transition:opacity .22s ease}
 .cover.opening :is(.cover-top,.cover-foot){opacity:0;pointer-events:none}
-.cover.doors{position:fixed;inset:0;z-index:60;min-height:0;pointer-events:none}
-.door{transition:transform 1.15s cubic-bezier(.62,.02,.28,1)}
-.cover.doors .door{box-shadow:0 0 36px rgba(60,30,10,.45)}
-.cover.parted .door.l{transform:translateX(calc(-100% - 40px))}
-.cover.parted .door.r{transform:translateX(calc(100% + 40px))}
+.cover.doors{position:fixed;background:none;inset:0;z-index:60;min-height:0;pointer-events:none}
+.door{transition:transform 1.4s cubic-bezier(.62,.015,.19,1) .08s}
+.cover.doors .door{box-shadow:0 0 35px #3512047d}
+.cover.parted .door.l{transform:translateX(-105%)}
+.cover.parted .door.r{transform:translateX(105%)}
 /* 책장: 벽은 배경, 사건책은 따로 떨어진 요소 */
 .shelf{--dy:min(0px,50vh - 92px - var(--W)*.1914);--base:calc(50vh + var(--W)*.1914 + var(--dy));--bh:min(var(--W)*.3648,var(--base) - 158px,124vw);position:relative;height:100vh;min-height:30rem;overflow:hidden;color:var(--brown);background:#d8bd98 url(../assets/shelf-wall.webp) 50% calc(50% + var(--dy))/var(--W) auto no-repeat}
 @supports (height:100dvh){.shelf{--dy:min(0px,50dvh - 92px - var(--W)*.1914);--base:calc(50dvh + var(--W)*.1914 + var(--dy));height:100dvh}}
@@ -114,10 +134,8 @@ body:has([data-site="saimun"]){background:#15100d}
 .go-btn:hover{background:#843d36}
 .opened :focus-visible{outline-color:var(--wine)}
 .fs-line{margin-top:.9rem;text-align:right;font-size:.8125rem;color:#68412f}
-/* 세로 화면에서는 오른쪽 문짝의 그림을 당겨 사람 실루엣이 보이게 한다 */
-@media (max-aspect-ratio:1/1){.door.r{background-position:calc(var(--W)*-.735) 25%;border-left:2px solid #ffe9b8}}
 @media (max-width:700px){
-  .cover-foot{flex-direction:column;align-items:stretch}.cover-act{justify-content:space-between}
+  .cover{--gap:clamp(21px,6vw,48px)}.cover-top{top:calc(max(32px,5.35vh) - 14px)}.cover-foot{bottom:max(24px,4.5vh);flex-direction:column;align-items:stretch}.cover-act{justify-content:space-between}
   .cover .snd-label,.opened .snd-label,.shelf .snd-label{display:none}
   .e-top{height:64px}.e-top .e-brand small{display:none}.e-ctl{gap:.7rem}.snd-box{gap:.1rem}.snd-vol{width:56px}
   .spread-wrap{width:min(26rem,92vw)}.spread{grid-template-columns:1fr;aspect-ratio:780/1094}.leaf-right{padding:1.5% 1.8%}.ribbon{left:3.846%;width:21.8%}.leaf-cover{display:none}
