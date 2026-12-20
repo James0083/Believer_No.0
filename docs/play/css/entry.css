@@ -69,13 +69,24 @@ body:has([data-site="saimun"]){background:#15100d}
 .shelf .e-foot{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:.75rem;letter-spacing:.1em;color:#f0dcbd}
 /* 사건책 펼침 */
 .opened{position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr;color:var(--brown);background:#dfc5a2 url(../assets/case-desk.webp) 50% 50%/cover no-repeat}
-.spread-wrap{position:relative;z-index:2;align-self:center;justify-self:center;width:min(70.8vw,115vh,72rem);padding:1.5rem 0 2rem}
-.spread{display:grid;grid-template-columns:43% 1fr;position:relative;transform-origin:0 0}
-.spread-sh{position:absolute;inset:0;box-shadow:0 16px 34px rgba(84,42,18,.38)}
-/* 표지 한 장. 펼친 상태가 0도이고, 180도면 오른쪽 면 위에 덮인다. 책갈피는 그림 아래쪽으로 늘어져 나온다 */
-.leaf-cover{position:relative;z-index:2;align-self:start;aspect-ratio:780/1094;transform-origin:100% 50%;transform-style:preserve-3d}
-.leaf-cover img{position:absolute;left:0;top:0;width:100%;height:auto;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.spread-wrap{--bw:min(70vw,calc((100vh - 205px)*1.426),76rem);position:relative;z-index:2;align-self:center;justify-self:center;width:var(--bw);padding:1rem 0 2.2rem}
+/* 펼친 책: 붉은 표지 판 위에 종이 면이 얹혀 있고, 가운데가 책등이다 */
+.spread{position:relative;display:grid;grid-template-columns:1fr 1fr;aspect-ratio:1560/1094;transform-origin:0 0}
+.spread-sh{position:absolute;inset:0;pointer-events:none;box-shadow:0 18px 36px rgba(84,42,18,.42)}
+.ribbon{position:absolute;left:51.923%;top:99.09%;width:10.9%;height:auto;pointer-events:none}
+.leaf-cover{position:relative;z-index:2;transform-origin:100% 50%;transform-style:preserve-3d}
+.leaf-cover .in,.leaf-cover .out{position:absolute;inset:0;width:100%;height:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .leaf-cover .out{transform:rotateY(180deg)}
+.leaf-cover .in,.leaf-right{background:#5c0d14 url(../assets/linen.webp) 0 0/280px;box-shadow:inset 0 0 0 1px rgba(40,4,8,.5)}
+.leaf-cover .in{padding:1.5% 0 1.5% 1.8%;border-radius:3px 0 0 3px}
+.leaf-right{position:relative;z-index:1;display:grid;min-width:0;padding:1.5% 1.8% 1.5% 0;border-radius:0 3px 3px 0}
+/* 종이 면: 책등 쪽은 어둡게 말려 들어가고, 바깥쪽에는 겹친 종이 단면이 보인다 */
+.leaf-left{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;height:100%;color:#7c4231;
+  background:linear-gradient(90deg,#e2d0b2 0 1px,#f7ead4 1px 3px,#dfcbab 3px 4px,#f8ecd8 4px 6px,#e3d2b5 6px 7px,transparent 7px),linear-gradient(270deg,#a98f72,#d9c5a6 3%,#f0e3cd 9%,#fbf3e4 22%,var(--paper) 55%)}
+.leaf-left img{width:77%;height:auto;box-shadow:0 0 0 8px #fffdf7,0 1px 8px 8px rgba(90,52,28,.28)}
+.leaf-left span{margin-top:1.2rem;font-family:var(--serif);font-size:1.05rem;letter-spacing:.06em}
+.leaf-page{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:4% 12% 4% 13%;color:var(--ink);
+  background:linear-gradient(270deg,#e2d0b2 0 1px,#f7ead4 1px 3px,#dfcbab 3px 4px,#f8ecd8 4px 6px,#e3d2b5 6px 7px,transparent 7px),linear-gradient(90deg,#a98f72,#d9c5a6 3%,#f0e3cd 9%,#fbf3e4 22%,var(--paper) 55%)}
 /* 모션이 도는 동안의 층 순서 */
 .opened.moving{height:100vh;overflow:hidden}
 .opened .shelf.behind{position:absolute;inset:0;z-index:1}
@@ -84,10 +95,10 @@ body:has([data-site="saimun"]){background:#15100d}
 .moving .leaf-cover,.moving .spread,.lift .opened,.diving .desk,.lift .desk{will-change:transform}
 #stage.diving{z-index:1;overflow:hidden}
 [data-site="saimun"]>#stage.diving{position:relative}
-.leaf-page{display:flex;flex-direction:column;justify-content:center;padding:1.5rem 11.8% 1.5rem 11.6%;background:linear-gradient(90deg,#d9c7af,#f3e8d7 2.500%,#fdf4e8 9%,var(--paper) 40%,var(--paper) 96%,#f8e6cb 99%,#f4ddb9);color:var(--ink)}
+.XX{ 1.5rem 11.6%;background:linear-gradient(90deg,#d9c7af,#f3e8d7 2.500%,#fdf4e8 9%,var(--paper) 40%,var(--paper) 96%,#f8e6cb 99%,#f4ddb9);color:var(--ink)}
 .leaf-page .no{display:flex;align-items:center;gap:.8rem;margin-bottom:1.6rem;font-family:"Inter",var(--sans);font-weight:500;font-size:.6875rem;letter-spacing:.2em;color:#7c4231}
 .leaf-page .no::before{content:"";width:21px;height:1px;background:#b78a78}
-.leaf-page h1{font-family:var(--serif);font-weight:400;font-size:clamp(1.3rem,2.35vw,2.1rem);line-height:1.35;margin:0 0 1rem -.45em;letter-spacing:-.04em;white-space:nowrap}
+.leaf-page h1{font-family:var(--serif);font-weight:400;font-size:clamp(1.1rem,9.3cqw,2.2rem);line-height:1.35;margin:0 0 1rem -.45em;letter-spacing:-.04em;white-space:nowrap}
 .leaf-page label,.leaf-page .say{font-size:.875rem;color:#6b4a3b}
 .code-box{display:flex;margin-top:1.9rem;border:1px solid #7d5140;background:#fffaf0}
 .code-box:focus-within{border-color:var(--wine);box-shadow:0 0 0 1px var(--wine)}
@@ -109,9 +120,8 @@ body:has([data-site="saimun"]){background:#15100d}
   .cover-foot{flex-direction:column;align-items:stretch}.cover-act{justify-content:space-between}
   .cover .snd-label,.opened .snd-label,.shelf .snd-label{display:none}
   .e-top{height:64px}.e-top .e-brand small{display:none}.e-ctl{gap:.7rem}.snd-box{gap:.1rem}.snd-vol{width:56px}
-  .spread-wrap{width:min(26rem,92vw)}.spread{grid-template-columns:1fr}.leaf-cover{display:none}
-  .moving .leaf-cover{display:block;position:absolute;left:0;top:0;width:100%;transform-origin:0 50%}.leaf-cover .in{display:none}.leaf-cover .out{transform:none;-webkit-backface-visibility:visible;backface-visibility:visible}
-  .leaf-page{aspect-ratio:780/1094;background:var(--paper)}
+  .spread-wrap{width:min(26rem,92vw)}.spread{grid-template-columns:1fr;aspect-ratio:780/1094}.leaf-right{padding:1.5% 1.8%}.ribbon{left:3.846%;width:21.8%}.leaf-cover{display:none}
+  .moving .leaf-cover{display:block;position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 50%}.leaf-cover .in{display:none}.leaf-cover .out{transform:none;-webkit-backface-visibility:visible;backface-visibility:visible}
 }
 @media (max-height:560px) and (min-width:701px){.leaf-page{padding-block:.6rem}.leaf-page .no{display:none}.code-box{margin-top:.8rem}}
 @media (prefers-reduced-motion:reduce){.snd[aria-pressed="true"] line{transform:scaleY(.8)}}

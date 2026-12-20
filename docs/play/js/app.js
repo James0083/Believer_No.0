@@ -91,7 +91,7 @@
     try { var r = fn.call(el); if (r && r.catch) r.catch(denied); } catch (err) { denied(); }
   }
 
-  function preload() { ["cover-glass", "wordmark", "shelf-wall", "case-01-book", "case-01-cover", "case-desk"].forEach(function (n) { new Image().src = "assets/" + n + ".webp"; }); }
+  function preload() { ["cover-glass", "wordmark", "shelf-wall", "case-01-book", "case-01-cover", "case-01-photo", "linen", "ribbon", "case-desk"].forEach(function (n) { new Image().src = "assets/" + n + ".webp"; }); }
   views.cover = function () {
     preload();
     var word = '<img src="assets/wordmark.webp" alt="" width="1838" height="406">';
@@ -142,7 +142,8 @@
       : '<form id="case-code" novalidate><label for="cc">사건책의 암호를 입력하세요.</label><div class="code-box"><input id="cc" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="암호 입력" aria-describedby="cc-msg"><button class="eye" type="button" data-eye aria-label="암호 보기" aria-pressed="false">' + eye + '</button></div><p class="code-msg" id="cc-msg" role="alert"></p><button class="go-btn" type="submit"><span>기록 열기</span>' + ARROW + "</button></form>";
     return { site: "saimun", name: "case", html:
       '<div class="opened"><header class="e-top">' + eBrand() + '<div class="e-ctl">' + sndBtn() + '<a class="e-link" href="#/shelf">' + BACK + '책장으로</a></div></header>' +
-      '<main class="spread-wrap"><div class="spread"><i class="spread-sh"></i><div class="leaf-cover"><img class="in" src="assets/case-01-cover.webp" alt=""><img class="out" src="assets/case-01-cover.webp" alt=""></div><section class="leaf-page"><p class="no">CASE 01</p>' + "<h1>《연성회 기자 실종사건》</h1>" + form + "</section></div>" +
+      '<main class="spread-wrap"><div class="spread"><i class="spread-sh"></i><img class="ribbon" src="assets/ribbon.webp" alt="" width="170" height="111">' +
+      '<div class="leaf-cover"><div class="in"><div class="leaf-left"><img src="assets/case-01-photo.webp" alt="블라인드 사이로 빛이 드는 빈 사무실 책상" width="677" height="584"><span>01</span></div></div><img class="out" src="assets/case-01-cover.webp" alt=""></div><div class="leaf-right"><section class="leaf-page"><p class="no">CASE 01</p>' + "<h1>《연성회 기자 실종사건》</h1>" + form + "</section></div></div>" +
       (ss("saimun.window") === "1" || fsOn() ? "" : '<p class="fs-line">기록을 열면 전체 화면으로 바뀝니다.</p>') + "</main></div>" };
   };
   function enterCase() {
@@ -593,14 +594,13 @@
     var img = shelf.querySelector(".shelf-book img"); if (!from) from = img.getBoundingClientRect();
     img.style.visibility = "hidden";
     var spread = q(".spread"), leaf = q(".leaf-cover"), page = q(".leaf-page"), s = spread.getBoundingClientRect(), small = getComputedStyle(leaf).position === "absolute";
-    var w = leaf.offsetWidth, hinge = small ? 0 : w, rest = s.width - hinge - w;   /* 덮인 책은 오른쪽 면 자리에 놓인다 */
+    var w = leaf.offsetWidth, hinge = small ? 0 : w;   /* 덮인 책은 오른쪽 면 자리에 놓이고, 표지가 가운데 책등을 축으로 넘어간다 */
     var k = from.width * 660 / 672 / w, x = from.left + from.width * 6 / 672 - s.left - hinge * k, y = from.top + from.height * 6 / 1020 - s.top;
     var mid = s.width / 2 - hinge - w / 2, out = "cubic-bezier(.45,0,.2,1)";
     var list = [
       [spread, [{ transform: "translate(" + x + "px," + y + "px) scale(" + k + ")", easing: out }, { transform: "translate(" + mid + "px,0) scale(1)", offset: .42, easing: out }, { transform: "none" }]],
       [shelf, [{ opacity: 1 }, { opacity: 1, offset: .1 }, { opacity: 0, offset: .45 }, { opacity: 0 }]],
-      [page, [{ clipPath: "inset(0 " + rest + "px 0 0)" }, { clipPath: "inset(0 " + rest + "px 0 0)", offset: .5, easing: "ease-in-out" }, { clipPath: "inset(0 0 0 0)", offset: .94 }, { clipPath: "inset(0 0 0 0)" }]],
-      [q(".spread-sh"), [{ left: hinge + "px", right: rest + "px" }, { left: hinge + "px", right: rest + "px", offset: .6, easing: "ease-out" }, { left: 0, right: 0 }]],
+      [q(".spread-sh"), [{ left: hinge + "px" }, { left: hinge + "px", offset: .62, easing: "ease-out" }, { left: 0 }]],
       [leaf, small
         ? [{ transform: "perspective(1400px) rotateY(0deg)", opacity: 1 }, { transform: "perspective(1400px) rotateY(0deg)", opacity: 1, offset: .4, easing: "ease-in-out" }, { opacity: 1, offset: .85 }, { transform: "perspective(1400px) rotateY(-120deg)", opacity: 0 }]
         : [{ transform: "perspective(2400px) rotateY(180deg)" }, { transform: "perspective(2400px) rotateY(180deg)", offset: .4, easing: "cubic-bezier(.5,0,.25,1)" }, { transform: "perspective(2400px) rotateY(0deg)" }]]
