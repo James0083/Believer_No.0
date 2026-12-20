@@ -54,7 +54,7 @@
     return '<div class="y-util"><div class="y-in">' + util + '</div></div><header class="y-head"><div class="y-in y-head-in"><a class="y-logo" href="#/yeonseong"><img src="assets/logo-yeonseong.svg" alt=""><span><b>연성회</b><small>蓮聖會</small></span></a><nav class="y-nav" aria-label="연성회 메뉴">' +
       nav.map(function (n) { return '<a href="#/yeonseong/' + n[0] + '"' + (cur === n[0] ? ' aria-current="page"' : "") + ">" + n[1] + "</a>"; }).join("") +
       '<a class="member" href="#/yeonseong/member"' + (cur === "member" ? ' aria-current="page"' : "") + ">신도 전용</a></nav></div></header>" + inner +
-      '<footer class="y-foot"><div class="y-in"><b>연성회 蓮聖會</b><p>긴 밤을 함께 견디는 사람들</p><p>문의 · 본관 안내실 ' + tmpTag() + "</p></div></footer>";
+      '<footer class="y-foot"><div class="y-in"><b>연성회 蓮聖會</b><p>긴 밤을 함께 견디는 사람들</p><p>경기도 가온시 서림구 해오름길 42 (서림동 127-4)</p></div></footer>';
   }
   function yCrumb(list) { return '<nav class="y-crumb" aria-label="현재 위치"><a href="#/yeonseong">홈</a>' + list.map(function (x) { return '<span aria-hidden="true">›</span>' + (x[1] ? '<a href="' + x[1] + '">' + x[0] + "</a>" : "<span>" + x[0] + "</span>"); }).join("") + "</nav>"; }
   function yPage(title, body, cur) { return yShell('<main class="y-in y-main">' + yCrumb([[title]]) + "<h1>" + title + "</h1>" + body + "</main>", cur); }
@@ -62,7 +62,6 @@
   function seenMark(on) { return on ? '<i class="seen">열람함</i>' : ""; }
   function pending(what) { return '<div class="y-box draft-box"><p><b>제작 중</b></p><p>' + what + " 들어갈 자리입니다. 이 화면은 확인한 것으로 기록되니 다음으로 넘어가셔도 됩니다.</p></div>"; }
 
-  function draftLine() { return '<p class="tmp-line">' + tmpTag() + " 초안입니다. 문장이 바뀔 수 있습니다.</p>"; }
   function msgCard(meta, body) { return '<div class="msg-card"><p class="meta">' + meta + "</p><blockquote>" + esc(body).replace(/\n/g, "<br>") + "</blockquote></div>"; }
   function table(heads, rows) {
     return '<table class="y-table"><thead><tr>' + heads.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.map(function (w) { return "<tr>" + w.map(function (c) { return "<td>" + val(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table>";
@@ -293,7 +292,7 @@
   views.portalMailFirst = mailGuard(function () {
     reach("mail");
     var m = X.firstMail, hp = C.mail.homepageAddress;
-    var from = C.mail.from ? esc(C.mail.from) : esc(m.senderLine), to = C.mail.to ? esc(C.mail.to) : esc(m.toLocal + m.toDomainTbd);
+    var from = C.mail.from ? esc(C.mail.from) : esc(m.senderLine), to = esc(C.mail.to || C.portal.id + "@" + C.portal.mailDomain);
     function reply(who, text) { return '<section class="reply"><h2>회신 · ' + who + "</h2><p>" + esc(text) + "</p></section>"; }
     return { site: "portal", title: "메일 읽기", html: portalShell('<div class="mail-box">' + mailSide() + '<article class="card mail-body"><a class="mail-back" href="#/portal/mail">← 받은메일함</a><h1>' + (C.mail.subject ? esc(C.mail.subject) : "제목 " + TBD) + '</h1><dl class="mail-head">' +
       "<dt>발신</dt><dd>" + from + "</dd><dt>수신</dt><dd>" + to + "</dd><dt>날짜</dt><dd>" + val(C.mail.date) + "</dd></dl>" +
@@ -307,7 +306,7 @@
     if (!allSeen()) return views.portalMail();
     ls("saimun.final.read", "1"); toast();
     var m = X.firstMail;
-    return { site: "portal", title: "메일 읽기", html: portalShell('<div class="mail-box">' + mailSide() + '<article class="card mail-body"><a class="mail-back" href="#/portal/mail">← 받은메일함</a><h1>제목 ' + TBD + '</h1><dl class="mail-head"><dt>발신</dt><dd>' + (C.mail.from ? esc(C.mail.from) : esc(m.senderLine)) + "</dd><dt>수신</dt><dd>" + (C.mail.to ? esc(C.mail.to) : esc(m.toLocal + m.toDomainTbd)) + "</dd><dt>날짜</dt><dd>방금 " + tmpTag() + "</dd></dl>" +
+    return { site: "portal", title: "메일 읽기", html: portalShell('<div class="mail-box">' + mailSide() + '<article class="card mail-body"><a class="mail-back" href="#/portal/mail">← 받은메일함</a><h1>제목 ' + TBD + '</h1><dl class="mail-head"><dt>발신</dt><dd>' + (C.mail.from ? esc(C.mail.from) : esc(m.senderLine)) + "</dd><dt>수신</dt><dd>" + (esc(C.mail.to || C.portal.id + "@" + C.portal.mailDomain)) + "</dd><dt>날짜</dt><dd>방금</dd></dl>" +
       X.lastMail.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + '<p class="mail-go"><button class="btn" type="button" data-ending>사건의 전말 확인하기</button></p></article></div>', "mail") };
   });
 
@@ -332,7 +331,7 @@
   }
   /* 실제 종교 단체 홈페이지의 구성을 따른다: 대표 문구 → 소식과 로그인 → 안내 → 활동 사진 */
   views.yHome = function () {
-    var quick = [["service", "대외 봉사", "매주 일요일 오전"], ["dawn", "여명의식", "매주 토요일 해 질 무렵"], ["education", "교리 교육", "매월 첫째 토요일 10:30"], ["confession", "연화고백", "일대일, 비공개"]];
+    var quick = [["service", "대외 봉사", "매주 일요일 오전"], ["dawn", "여명의식", "매주 토요일 해 질 무렵"], ["education", "교리 교육", "매주 수요일 오후 7시"], ["confession", "연화고백", "일대일, 비공개"]];
     var login = ss("saimun.member") === "1"
       ? "<p><b>" + esc(ss("saimun.member.id") || "신도") + '</b>님, 평안한 하루 보내세요.</p><a class="btn" href="#/yeonseong/member">신도 전용 화면</a>'
       : '<p>신도이신가요? 로그인하고 일정과 안내를 확인하세요.</p><a class="btn" href="#/yeonseong/member">신도 로그인</a>';
@@ -355,21 +354,21 @@
   };
   views.yPeople = function () {
     return { site: "yeonseong", html: yPage("운영진",
-      '<ul class="y-list"><li><b>이정호 인도자님</b>여명의식 진행, 가르침</li><li><b>고예진 원로님</b>모집, 입교 안내</li><li><b>문재성 원로님</b>관리, 인사</li><li><b>김병철 원로님</b>봉사, 물품관리</li><li><b>한미정 원로님</b>재정</li><li><b>[값: 미정]</b>교육</li></ul>', "people") };
+      '<ul class="y-list"><li><b>이정호 인도자님</b>여명의식 진행, 가르침</li><li><b>고예진 원로님</b>모집, 입교 안내</li><li><b>문재성 원로님</b>관리, 인사</li><li><b>김병철 원로님</b>봉사, 물품관리</li><li><b>한미정 원로님</b>재정</li><li><b>한상훈 원로님</b>교육</li></ul>', "people") };
   };
   views.yService = function () {
-    return { site: "yeonseong", html: yPage("대외 봉사", "<p>매주 일요일 오전. 김병철 원로님이 맡고 있습니다.</p><p>자율 참여이며 외부인도 신청할 수 있습니다.</p><h2>참여 방법 " + tmpTag() + "</h2><p>일요일 오전, 본관 안내실에 오셔서 참여하고 싶다고 말씀해 주세요. 편한 옷과 운동화면 충분합니다.</p><h2>지난 활동 " + tmpTag() + "</h2>" + yGallery(), "service") };
+    return { site: "yeonseong", html: yPage("대외 봉사", "<p>매주 일요일 오전. 김병철 원로님이 맡고 있습니다.</p><p>자율 참여이며 외부인도 신청할 수 있습니다.</p><h2>참여 방법 " + tmpTag() + "</h2><p>일요일 오전, 본관 안내실에 오셔서 참여하고 싶다고 말씀해 주세요. 편한 옷과 운동화면 충분합니다.</p><p>봉사를 마치면 신도와 원로님, 처음 오신 분들이 함께 본관으로 돌아옵니다.</p><h2>지난 활동 " + tmpTag() + "</h2>" + yGallery(), "service") };
   };
   views.yEducation = function () {
     return { site: "yeonseong", html: yPage("교육",
-      '<table class="y-table"><thead><tr><th>과정</th><th>일정</th><th>담당</th></tr></thead><tbody><tr><td>정기 교리 교육</td><td>매월 첫째 토요일 10:30–11:30</td><td>[값: 미정]</td></tr><tr><td>신규 신도 교육</td><td>가입 후 별도 안내</td><td>[값: 미정]</td></tr></tbody></table>', "education") };
+      '<table class="y-table"><thead><tr><th>과정</th><th>일정</th><th>담당</th></tr></thead><tbody><tr><td>정기 교리 교육</td><td>매주 수요일 오후 7시 (2층 교육실)</td><td>한상훈 원로님</td></tr><tr><td>신규 신도 교육</td><td>가입 후 별도 안내</td><td>한상훈 원로님</td></tr></tbody></table>', "education") };
   };
   views.yDawn = function () {
-    return { site: "yeonseong", html: yPage("여명의식", "<p>매주 토요일 해 질 무렵, 60분. 신도를 위한 시간입니다.</p><p>인도자님이 이끌고 원로님이 돕습니다. 차를 준비하며, 드시는 것은 자유입니다.</p><h2>시작 시각</h2><p>계절에 따라 달라집니다. <a href=\"#/yeonseong/notice/1\">이번 달 시작 시각 보기</a></p>", "dawn") };
+    return { site: "yeonseong", html: yPage("여명의식", "<p>매주 토요일 해 질 무렵(오후 7시), 60분. 신도를 위한 시간입니다.</p><p>인도자님이 이끌고 원로님이 돕습니다. 차를 준비하며, 드시는 것은 자유입니다.</p><p><a href=\"#/yeonseong/notice/1\">11월 여명의식 안내 보기</a></p>", "dawn") };
   };
   views.yConfession = function () {
     return { site: "yeonseong", html: yPage("연화고백",
-      "<p>마음에 품은 이야기를 나누는 일대일 시간입니다. 하루 한 건, 한 분당 60분. 비공개로 진행합니다.</p><p>담당자는 신청하시는 분이 고릅니다.</p>" +
+      "<p>마음에 품은 이야기를 나누는 일대일 시간입니다. 하루 한 건, 한 분당 60분. 비공개로 진행합니다.</p><p>담당자는 신청하시는 분이 고릅니다. 일정은 홈페이지 관리자 메시지로 안내드립니다.</p><p>문의 · 윤선희 선생님</p>" +
       '<div class="y-box"><a class="btn" href="#/yeonseong/member/confession">신청하기 (신도 전용)</a></div>', "confession") };
   };
 
@@ -390,15 +389,15 @@
     });
   }
   views.mRoster = mPage("roster", "신도명부 · 탈퇴 기록",
-    draftLine() + "<p>" + X.roster.note + "</p>" + table(["번호", "이름", "입교", "상태"], X.roster.rows.map(function (w) { return [null].concat(w); })) +
+    "<p>" + X.roster.note + "</p>" + table(["번호", "이름", "입교", "상태"], X.roster.rows.map(function (w) { return [null].concat(w); })) +
     "<h2>탈퇴 기록</h2>" + table(["번호", "이름", "탈퇴", "비고"], X.roster.left.map(function (w) { return [null].concat(w); })));
   views.mConfession = mPage("confession", "연화고백 신청 · 일정 안내",
-    '<h2>일정 안내</h2><pre class="sched">' + esc(X.confessionForm) + "</pre><h2>신청 기록</h2>" + draftLine() + table(["항목", "내용"], X.confessionApply));
-  views.mMessages = mPage("messages", "문재성 관련 메시지", draftLine() + "<p>2013년</p>" + X.jaeseong.map(function (m) { return msgCard("보낸 사람 " + (m[0] || "신도 " + TBD), m[1]); }).join(""));
+    '<h2>일정 안내</h2><pre class="sched">' + esc(X.confessionForm) + "</pre><h2>신청 기록</h2>" + table(["항목", "내용"], X.confessionApply));
+  views.mMessages = mPage("messages", "문재성 관련 메시지", "<p>2013년</p>" + X.jaeseong.map(function (m) { return msgCard("보낸 사람 " + (m[0] || "신도 " + TBD), m[1]); }).join(""));
   views.mRecording = mPage("recording", "녹음 재생",
     '<div class="player"><button type="button" disabled aria-label="재생 (음성 제작 대기)">▶</button><div class="bar" aria-hidden="true"></div><span>00:00</span></div>' + pending("녹음이"));
   views.mRecontact = mPage("recontact", "재연락 기록",
-    draftLine() + msgCard(C.recontact.date + " · 시각 " + val(C.recontact.time) + "<br>보낸 사람 교육 담당 원로 · 받는 사람 서지혜", X.recontact));
+    msgCard(C.recontact.date + " · 시각 " + val(C.recontact.time) + "<br>보낸 사람 한상훈 원로 · 받는 사람 서지혜", X.recontact));
 
   /* 후반 보관함 */
   function seenKeys() { try { return JSON.parse(ls("saimun.seen") || "[]"); } catch (e) { return []; } }
@@ -463,7 +462,7 @@
     return ok ? body : authForm(id, title, note);
   }
   views.vJournal = vaultGuard(function () {
-    return vWrap("기도일지", gated("journal", "본인 계정으로 열기", "이 기록은 작성한 본인의 계정으로만 열립니다. 관리자 계정으로도 열리지 않습니다.", draftLine() + X.journal.map(function (j) { return msgCard(j[0], j[1]); }).join("")));
+    return vWrap("기도일지", gated("journal", "본인 계정으로 열기", "이 기록은 작성한 본인의 계정으로만 열립니다. 관리자 계정으로도 열리지 않습니다.", X.journal.map(function (j) { return msgCard(j[0], j[1]); }).join("")));
   });
   views.vRecords = vaultGuard(function () {
     seeVault("records");
@@ -475,7 +474,7 @@
     return vWrap("증거물 사진", '<div class="photo-grid">' + ph + "</div>");
   });
   views.vSiblings = vaultGuard(function () {
-    return vWrap("2008년 메시지", gated("siblings", "계정 확인", "메시지를 주고받은 사람의 계정으로만 열립니다.", draftLine() + X.siblings.map(function (b) { return msgCard("2008년 · 받는 사람 한미정", b); }).join("")));
+    return vWrap("2008년 메시지", gated("siblings", "계정 확인", "메시지를 주고받은 사람의 계정으로만 열립니다.", X.siblings.map(function (b) { return msgCard("2008년 · 받는 사람 한미정", b); }).join("")));
   });
   views.vAftermath = vaultGuard(function (tab) {
     tab = tab === "jaeseong" ? "jaeseong" : "mijeong";
@@ -483,7 +482,7 @@
     var tabs = '<nav class="tabs" aria-label="수신자별 메시지">' + [["mijeong", "한미정 수신본"], ["jaeseong", "문재성 수신본"]].map(function (x) {
       return '<a class="btn"' + (tab === x[0] ? ' aria-current="page"' : "") + ' href="#/yeonseong/vault/aftermath/' + x[0] + '">' + x[1] + "</a>";
     }).join("") + "</nav>";
-    var msg = msgCard("수신 " + m.to, m.body) + msgCard(m.to + "의 답장 " + tmpTag(), m.reply);
+    var msg = msgCard("수신 " + m.to, m.body) + msgCard(m.to + "의 답장", m.reply);
     return vWrap("2013년 메시지", tabs + gated("after-" + tab, "수신자 계정으로 열기", esc(m.to) + " 수신본은 수신자 계정으로만 열립니다.", msg));
   });
 
@@ -594,29 +593,21 @@
   function refresh(inB) { if (inB) bwRender(true); else route(); }
 
   /* ---------- 취재 수첩 ----------
-     "할 일"은 플레이어가 누구이고 무엇을 하는지와 힌트, "메모"는 직접 적는 곳. 확인한 자료나 정답은 자동으로 정리하지 않는다(정본 8.6).
-     지나온 단계의 힌트는 다시 볼 수 있고, 지금 단계의 힌트는 하나씩 연다. 다음 단계부터는 개수만 알려 준다 */
+     첫 탭은 사건 개요와 지금 할 일. 막히면 그 아래에서 힌트를 하나씩 연다. "메모"는 직접 적는 곳이다.
+     확인한 자료나 정답은 자동으로 정리하지 않는다(정본 8.6). 뒤 단계의 힌트는 보여 주지 않는다 */
   function opened() { try { return JSON.parse(ls("saimun.hints") || "{}"); } catch (e) { return {}; } }
   function tipList(tips) { return "<ol>" + tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>"; }
   function todoHtml() {
     var p = progress(), cur = X.hints[p.now], o = opened(), out;
-    out = "<details" + (p.now ? "" : " open") + "><summary>사건 개요</summary>" + X.brief.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + "</details>" +
-      '<div class="hint-top"><h2>지금 할 일</h2><span class="hint-num">진행도 ' + p.now + " / " + p.total + "</span></div>" +
-      '<div class="hint-bar" role="progressbar" aria-label="진행도" aria-valuemin="0" aria-valuemax="' + p.total + '" aria-valuenow="' + p.now + '">' +
-      X.hints.map(function (h, i) { return '<i class="' + (i < p.now ? "on" : i === p.now ? "now" : "") + '"></i>'; }).join("") + "</div>";
+    out = "<h2>사건 개요</h2>" + X.brief.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + "<h2>지금 할 일</h2>";
     if (cur) {
       var n = Math.min(o[cur.id] || 0, cur.tips.length), part = partOf(cur.id), left0 = leftToSee();
-      out += '<section class="hint-now"><h3>' + esc(cur.goal) + (part ? ' <span class="hint-part">' + part[0] + " / " + part[1] + "</span>" : "") + "</h3>" +
+      out += '<p class="nb-goal">' + esc(cur.goal) + (part ? " (" + part[0] + "/" + part[1] + ")" : "") + "</p>" +
         (cur.id === "ending" ? "<p>" + (left0 ? "아직 열어 보지 않은 기록이 " + left0 + "건 있습니다." : "메일함에 새 메일이 왔습니다.") + "</p>" : "") +
-        '<div role="status" aria-live="polite">' + (n ? tipList(cur.tips.slice(0, n)) : "") + "</div>" +
-        (n < cur.tips.length ? '<button type="button" class="btn hint-more" data-more>' + (n ? "힌트 하나 더 보기" : "막혔다면 힌트 보기") + " (" + n + "/" + cur.tips.length + ")</button>" : '<p class="hint-none">이 단계의 힌트를 모두 열었습니다.</p>') + "</section>";
-    } else out += '<section class="hint-now"><h3>모든 단계를 마쳤습니다</h3></section>';
-    if (p.now) out += '<section class="hint-past"><h2>지나온 단계</h2>' + X.hints.slice(0, p.now).map(function (h, i) {
-      var ok = p.done.indexOf(h.id) >= 0;
-      return '<details><summary><span class="hint-mark" aria-hidden="true">' + (ok ? "✓" : "–") + "</span>" + (i + 1) + ". " + esc(h.goal) + (ok ? "" : " <small>건너뜀</small>") + "</summary>" + tipList(h.tips) + "</details>";
-    }).join("") + "</section>";
-    var left = p.total - p.now - 1;
-    if (left > 0) out += '<p class="hint-left">남은 ' + left + "단계는 진행하면 열립니다.</p>";
+        '<div class="nb-tips" role="status" aria-live="polite">' + (n ? tipList(cur.tips.slice(0, n)) : "") + "</div>" +
+        (n < cur.tips.length ? '<p><button type="button" class="nb-more" data-more>' + (n ? "힌트 하나 더 보기" : "막혔다면 힌트 보기") + " (" + n + "/" + cur.tips.length + ")</button></p>" : "");
+    } else out += '<p class="nb-goal">모든 단계를 마쳤습니다.</p>';
+    if (p.now) out += '<details class="nb-past"><summary>지난 힌트 다시 보기</summary>' + X.hints.slice(0, p.now).map(function (h) { return "<h3>" + esc(h.goal) + "</h3>" + tipList(h.tips); }).join("") + "</details>";
     return out + '<p class="nb-foot"><button type="button" data-reset>처음부터 다시 시작</button></p>';
   }
   function memoHtml() { return '<label for="nb-memo">내 메모</label><textarea id="nb-memo" placeholder="이름, 날짜, 이상한 점을 적어 두세요."></textarea><p class="nb-foot">메모는 이 브라우저에 저장됩니다.</p>'; }
@@ -634,7 +625,7 @@
     N.open = on; ls("saimun.note.seen", "1"); btn.setAttribute("aria-pressed", String(on));
     if (!on) { slot.innerHTML = ""; if (focus) btn.focus(); return; }
     slot.innerHTML = '<section class="bw nb win bw-open" data-win="note" role="dialog" aria-label="취재 수첩" aria-modal="false"><div class="bw-bar" data-win-bar><span class="bw-title">취재 수첩</span><span class="bw-ctl"><button class="bw-x" type="button" data-note aria-label="수첩 닫기">×</button></span></div>' +
-      '<div class="nb-tabs"><button type="button" data-tab="todo">할 일과 힌트</button><button type="button" data-tab="memo">메모</button></div><div class="nb-in"></div>' + WIN.handles + "</section>";
+      '<div class="nb-tabs"><button type="button" data-tab="todo">사건과 할 일</button><button type="button" data-tab="memo">메모</button></div><div class="nb-in"></div>' + WIN.handles + "</section>";
     noteFill();
     var nb = slot.querySelector(".nb"); WIN.place(nb);
     if (focus) { nb.setAttribute("tabindex", "-1"); nb.focus({ preventScroll: true }); }
@@ -896,8 +887,8 @@
     } else if (f.id === "portal-login") {
       var id = f.querySelector("#pl-id").value, pw = f.querySelector("#pl-pw").value;
       if (blank(f, m, [["#pl-id", "아이디를 입력하세요."], ["#pl-pw", "비밀번호를 입력하세요."]])) return;
-      var idOk = C.portal.id == null || id.trim() === C.portal.id;
-      if (idOk && check(C.portal.password, pw)) { ss("saimun.portal", "1"); reach("portal"); ss("saimun.portal.id", id.trim()); nav(inB, "#/portal/mail"); }
+      var idOk = C.portal.id == null || id.trim().split("@")[0].toLowerCase() === C.portal.id;
+      if (idOk && check(C.portal.password, pw)) { ss("saimun.portal", "1"); reach("portal"); ss("saimun.portal.id", id.trim().split("@")[0]); nav(inB, "#/portal/mail"); }
       else wrong(m, f.querySelector("#pl-pw"), C.portal.password == null ? "비밀번호 값이 정해지지 않았습니다." : "아이디 또는 비밀번호가 맞지 않습니다.");
     } else if (f.id === "p-search") {
       var q = f.querySelector("#q").value.trim();

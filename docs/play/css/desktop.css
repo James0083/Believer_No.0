@@ -66,7 +66,10 @@
 .nb-tabs{flex:none;display:flex;background:#f1e8d6;border-bottom:1px solid #d9c9a8}
 .nb-tabs button{flex:1;min-height:2.75rem;border:0;border-bottom:3px solid transparent;background:none;color:#5d5648;font-size:.875rem}
 .nb-tabs button[aria-pressed="true"]{border-color:#8a2f2a;color:#7a2b26;font-weight:700}
-.nb-in .hint-top{margin-top:1rem}.nb-in .hint-bar{flex:none;margin:.2rem 0 .7rem}.hint-now h3{font-size:1rem}
+.nb-in p+h2,.nb-in ol+h2,.nb-past{margin-top:1rem}.nb-goal{font-weight:700}
+.nb-tips ol{margin-top:.5rem}
+.nb-more{margin-top:.5rem;padding:.45rem .8rem;min-height:2.5rem;border:1px solid #a9825c;border-radius:6px;background:#fff7e4;color:#6b3215;font-size:.875rem;font-weight:600}
+.nb-past{border-top:1px solid #e6d9be;padding-top:.6rem}.nb-past h3{margin:.7rem 0 .25rem;font-size:.9rem}
 /* 새 메일 알림 */
 .toast-slot{position:absolute;left:1rem;bottom:4rem;z-index:6;max-width:calc(100% - 2rem)}
 .toast{display:flex;border-radius:10px;background:#fff;color:#1c2033;box-shadow:0 10px 34px rgba(0,0,0,.45);border-left:5px solid #0fa050;animation:bw-in .35s .6s cubic-bezier(.2,.8,.2,1) both}

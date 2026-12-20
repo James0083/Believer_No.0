@@ -4,7 +4,7 @@ window.SAIMUN_CONFIG = {
   previewWhenUnset: true,
 
   caseBook: {
-    /* 사건책을 여는 암호(임시). 나중에 short uuid 등으로 바꾼다. 명함 뒷면 비밀번호(portal.password)와는 다른 값이다.
+    /* 사건책을 여는 암호(임시). 나중에 short uuid 등으로 바꾼다. 지류 단서인 박수철 명함 뒷면에 적혀 있고, 포털 비밀번호로도 쓴다(사용자 결정).
        정적 사이트라 소스를 보면 알 수 있으므로 실제 보안 장치가 아니다. */
     code: "wlgPfjqm",
     coverSkipMinutes: 60      /* 이 시간 안에 다시 오면 표지를 건너뛴다 */
@@ -18,15 +18,15 @@ window.SAIMUN_CONFIG = {
 
   domain: null,                 /* 게임 도메인(saimun 영문 표기, 도메인 미정) */
   portal: {
-    id: null,                   /* 포털 ID */
-    password: null,             /* 명함 뒷면 PW */
-    mailDomain: null            /* clapsteel@ 뒤의 포털 도메인 */
+    id: "clapsteel0530",        /* 명함 앞면 메일 주소의 @ 앞부분 */
+    password: "wlgPfjqm",       /* 명함 뒷면 손글씨. 사건책 암호와 같은 값 */
+    mailDomain: "saimun.com"    /* clapsteel0530@ 뒤의 포털 도메인 */
   },
   mail: {
     from: null,                 /* 윤선희 첫 메일 발신 주소 */
     to: null,
     subject: null,
-    date: "2016.10.29 (토)",    /* 서지혜가 사라진 다음날, 토요일. 박수철은 다음날 일요일에 잠입한다(사용자 결정). 일자는 연성회 소식 날짜에 맞춘 제안 */
+    date: "2016.10.29 (토)",    /* 서지혜가 사라진 다음날, 토요일. 다음날 일요일, 박수철은 봉사에서 돌아오는 신도와 간부 사이에 섞여 본당으로 잠입한다(사용자 결정) */
     homepageAddress: null       /* 메일 본문 마지막 줄의 홈페이지 주소 */
   },
   member: {
