@@ -9,6 +9,8 @@
 .p-search{flex:1;max-width:33rem;display:flex;height:2.9rem;border:2px solid var(--pb);border-radius:4px;background:#fff;overflow:hidden}
 .p-search input{flex:1;min-width:0;border:0;padding:0 .9rem;background:transparent;color:#191919;font-size:1rem;outline-offset:-3px}
 .p-search button{flex:none;width:4.2rem;border:0;background:var(--pa);color:#fff;font-weight:700}
+[data-site="portal"] :focus-visible{outline-color:#066b32}
+.p-search button:focus-visible{outline-color:#fff;outline-offset:-6px}
 .p-search button:hover,[data-site="portal"] .btn:hover{background:var(--pd)}
 .p-menu{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .p-menu .p-in{display:flex;justify-content:space-between;align-items:center;gap:1rem}
@@ -107,7 +109,9 @@
   .news-card.lead{grid-template-columns:1fr;gap:.8rem}
   .mail-cols{display:none}.mail-list{border-top:1px solid #333}
   .mail-list li a{grid-template-columns:.625rem 1fr auto;gap:0 .7rem}.mail-list li a>:nth-child(3){grid-column:2;grid-row:2}
+  .mail-back,.mail-side a,.login-links a{min-height:2.75rem}.login-links a{display:inline-flex;align-items:center;padding:0 .6rem}
   .mail-body{padding:1.1rem}.mail-body~*,.mail-box:has(.mail-body) .mail-side{display:none}
 }
 /* 아주 좁은 휴대폰: 메뉴가 두 줄로 꺾이지 않게 아이디를 숨긴다 */
 @media (max-width:360px){.p-top .who>span{display:none}}
+@media (max-width:319px){.p-menu nav{--px:.65rem;white-space:nowrap}}

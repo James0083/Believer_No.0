@@ -26,9 +26,9 @@
 
   function authForm(id, title, note, pwLabel) {
     return '<form class="y-box" data-auth="' + id + '" novalidate><h2>' + title + "</h2>" + (note ? "<p>" + note + "</p>" : "") +
-      '<div class="field"><label for="a-id-' + id + '">열람 계정</label><input id="a-id-' + id + '" autocomplete="off" placeholder="lotus + 번호"></div>' +
-      '<div class="field"><label for="a-pw-' + id + '">' + (pwLabel || "비밀번호") + '</label><input id="a-pw-' + id + '" type="password" autocomplete="off"></div>' +
-      '<button class="btn" type="submit">열기</button> <span class="msg" role="status"></span>' +
+      '<div class="field"><label for="a-id-' + id + '">열람 계정</label><input id="a-id-' + id + '" autocomplete="off" placeholder="lotus + 번호" aria-describedby="a-msg-' + id + '"></div>' +
+      '<div class="field"><label for="a-pw-' + id + '">' + (pwLabel || "비밀번호") + '</label><input id="a-pw-' + id + '" type="password" autocomplete="off" aria-describedby="a-msg-' + id + '"></div>' +
+      '<button class="btn" type="submit">열기</button> <span class="msg" id="a-msg-' + id + '" role="status"></span>' +
       (C.member.password == null || C.journal.password == null ? '<p style="margin-top:.6rem;font-size:.85rem">계정·비밀번호 ' + TBD + "</p>" : "") + "</form>";
   }
 
@@ -98,7 +98,7 @@
     function cut(name, box) { return '<svg class="' + name + '" viewBox="' + box + '" preserveAspectRatio="none"><image href="assets/cover-door.webp" width="1672" height="941"/></svg>'; }
     var art = '<div class="pane"><img class="wide" src="assets/cover-door.webp" alt="" draggable="false"><div class="tall">' +
       cut("ground", "195 552 1282 388") + cut("upper", "54 1 1564 43") + cut("figure", "54 0 1564 301") + cut("letters", "178 283 1316 283") + "</div></div>";
-    return { site: "saimun", name: "cover", html:
+    return { site: "saimun", name: "cover", title: "사이문 SAIMUN", html:
       '<main class="cover"><div class="door l" aria-hidden="true">' + art + '</div><div class="door r" aria-hidden="true">' + art + "</div>" +
       '<div class="cover-top"><span class="e-brand">' + MARK + "<span>사이문</span></span>" + sndBtn() + "</div>" +
       '<h1>SAIMUN</h1>' +
@@ -131,7 +131,7 @@
   }
   views.shelf = function () {
     preload();
-    return { site: "saimun", name: "shelf", html:
+    return { site: "saimun", name: "shelf", title: "책장", html:
       '<div class="shelf"><header class="e-top">' + eBrand() + '<div class="e-ctl">' + sndBtn() + '<a class="e-link" href="#/cover">' + BACK + "시작 화면</a></div></header>" +
       "<main><h1>아직 풀리지 않은 사건의 기록을 엽니다.</h1>" +
       '<button class="shelf-book" type="button" data-take aria-label="《연성회 기자 실종사건》 사건책 꺼내기"><img src="assets/case-01-book.webp" alt="" width="672" height="1020"></button></main>' +
@@ -209,9 +209,9 @@
   views.portalLogin = function () {
     return { site: "portal", html:
       '<main class="login-page">' + portalLogo("big") + '<form class="login-card" id="portal-login" novalidate><h1>메일 로그인</h1><p class="sub">메일함은 로그인 후에 열 수 있습니다.</p>' +
-      '<div class="field"><label for="pl-id">아이디</label><input id="pl-id" autocomplete="username"></div>' +
-      '<div class="field"><label for="pl-pw">비밀번호</label><input id="pl-pw" type="password" autocomplete="current-password"></div>' +
-      '<button class="btn" type="submit">로그인</button><p class="msg" role="status"></p>' +
+      '<div class="field"><label for="pl-id">아이디</label><input id="pl-id" autocomplete="username" aria-describedby="pl-msg"></div>' +
+      '<div class="field"><label for="pl-pw">비밀번호</label><input id="pl-pw" type="password" autocomplete="current-password" aria-describedby="pl-msg"></div>' +
+      '<button class="btn" type="submit">로그인</button><p class="msg" id="pl-msg" role="status"></p>' +
       (C.portal.password == null ? '<p class="note">비밀번호 ' + TBD + "</p>" : "") + '</form><p class="login-links"><a href="#/portal/home">사이문 홈</a><a href="#/portal/news">뉴스</a></p></main>' + helpFab() };
   };
 
@@ -271,14 +271,14 @@
   views.portalMail = mailGuard(function () {
     var u = unread(), c = u ? ' class="unread"' : "";
     return { site: "portal", html: portalShell('<div class="mail-box">' + mailSide() + '<section class="card"><h1 class="mail-h">받은메일함 <small>안 읽은 메일 ' + (u ? 1 : 0) + '</small></h1><div class="mail-cols" aria-hidden="true"><span></span><span>보낸 사람</span><span>제목</span><span>날짜</span></div>' +
-      '<ul class="mail-list"><li><a href="#/portal/mail/first"' + c + '><span class="dot">' + (u ? '<span class="sr-only">안 읽음</span>' : "") + "</span><span>" + val(C.mail.from) + "</span><span>" + val(C.mail.subject) + '</span><span class="date">' + val(C.mail.date) + "</span></a></li></ul></section></div>", "mail") };
+      '<ul class="mail-list"><li><a href="#/portal/mail/first"' + c + '><span class="dot">' + (u ? '<span class="sr-only">안 읽음</span>' : "") + '</span><span><span class="sr-only">보낸 사람 </span>' + val(C.mail.from) + '</span><span><span class="sr-only">제목 </span>' + val(C.mail.subject) + '</span><span class="date"><span class="sr-only">날짜 </span>' + val(C.mail.date) + "</span></a></li></ul></section></div>", "mail") };
   });
 
   views.portalMailFirst = mailGuard(function () {
     reach("mail");
     var m = X.firstMail, hp = C.mail.homepageAddress;
     var homepage = hp ? esc(hp) : esc(m.homepageLine);
-    return { site: "portal", html: portalShell('<div class="mail-box">' + mailSide() + '<article class="card mail-body"><a class="mail-back" href="#/portal/mail">← 받은메일함</a><h1>' + (C.mail.subject ? esc(C.mail.subject) : "제목 " + TBD) + '</h1><dl class="mail-head">' +
+    return { site: "portal", title: "메일 읽기", html: portalShell('<div class="mail-box">' + mailSide() + '<article class="card mail-body"><a class="mail-back" href="#/portal/mail">← 받은메일함</a><h1>' + (C.mail.subject ? esc(C.mail.subject) : "제목 " + TBD) + '</h1><dl class="mail-head">' +
       "<dt>발신</dt><dd>" + (C.mail.from ? esc(C.mail.from) : esc(m.senderLine)) + "</dd><dt>수신</dt><dd>" + (C.mail.to ? esc(C.mail.to) : esc(m.toLocal + m.toDomainTbd)) + "</dd><dt>날짜</dt><dd>" + val(C.mail.date) + "</dd></dl>" +
       m.lines.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") +
       '<p class="addr">' + homepage + "</p>" +
@@ -287,7 +287,7 @@
 
   /* 연성회 공개 */
   views.yHome = function () {
-    return { site: "yeonseong", html: yShell(
+    return { site: "yeonseong", title: "연성회 蓮聖會", html: yShell(
       '<section class="y-hero"><img src="assets/logo-yeonseong.svg" alt="연꽃 위로 떠오르는 태양"><h1>긴 밤을 함께 견디며<br>다가올 새벽을 준비합니다</h1><p>연성회는 봉사동아리에서 시작했습니다. 누구나 드나들 수 있고, 언제든 떠날 수 있습니다.</p></section>' +
       '<main class="y-main"><blockquote class="y-quote">' + esc(X.doctrine) + '</blockquote><div class="y-tiles">' +
       '<a class="y-tile" href="#/yeonseong/service"><b>대외 봉사</b><span>매주 일요일 오전. 외부인도 신청할 수 있습니다.</span></a>' +
@@ -323,7 +323,7 @@
   /* 신도 전용 */
   function memberGuard(fn) { return function (a, b) { if (ss("saimun.member") !== "1") return views.yLogin(); return fn(a, b); }; }
   views.yLogin = function () {
-    return { site: "yeonseong", html: yShell('<main class="y-main"><h1>신도 전용</h1><form class="y-box" id="member-login" novalidate><div class="field"><label for="ml-id">신도 ID</label><input id="ml-id" placeholder="lotus + 번호" autocomplete="off"></div><div class="field"><label for="ml-pw">비밀번호</label><input id="ml-pw" type="password" autocomplete="off"></div><button class="btn" type="submit">로그인</button> <span class="msg" role="status"></span><p style="margin-top:.6rem;font-size:.85rem">' + (C.member.password == null ? "ID 번호 자릿수·비밀번호 " + TBD : "") + "</p></form></main>", "member") };
+    return { site: "yeonseong", html: yShell('<main class="y-main"><h1>신도 전용</h1><form class="y-box" id="member-login" novalidate><div class="field"><label for="ml-id">신도 ID</label><input id="ml-id" placeholder="lotus + 번호" autocomplete="off" aria-describedby="ml-msg"></div><div class="field"><label for="ml-pw">비밀번호</label><input id="ml-pw" type="password" autocomplete="off" aria-describedby="ml-msg"></div><button class="btn" type="submit">로그인</button> <span class="msg" id="ml-msg" role="status"></span><p style="margin-top:.6rem;font-size:.85rem">' + (C.member.password == null ? "ID 번호 자릿수·비밀번호 " + TBD : "") + "</p></form></main>", "member") };
   };
   views.yMember = memberGuard(function () {
     var items = [["roster", "신도명부 · 탈퇴 기록"], ["confession", "연화고백 신청 · 일정 안내"], ["messages", "문재성 관련 메시지"], ["recording", "녹음 재생"], ["recontact", "재연락 기록"]];
@@ -333,7 +333,7 @@
   function mPage(key, title, body) {
     return memberGuard(function () {
       markSeen(key); if (MEMBER_KEYS.every(function (k) { return seenKeys().indexOf(k) >= 0; })) reach("records");
-      return { site: "yeonseong", html: yShell('<main class="y-main"><p><a href="#/yeonseong/member">← 신도 전용</a></p><h1>' + title + "</h1>" + body + "</main>", "member") };
+      return { site: "yeonseong", html: yShell('<main class="y-main"><p><a class="y-back" href="#/yeonseong/member">← 신도 전용</a></p><h1>' + title + "</h1>" + body + "</main>", "member") };
     });
   }
   views.mRoster = mPage("roster", "신도명부 · 탈퇴 기록",
@@ -389,15 +389,15 @@
     if (!open) {
       body = '<form class="vault" id="vault-gate" novalidate><h2 style="color:#ffd9a0;margin-top:0">잠긴 보관함</h2>' +
         '<ul class="checklist"><li>인증 코드 입력</li><li>확인한 자료 ' + (req.length ? n + " / " + req.length : "3건 필요 " + TBD) + "</li></ul>" +
-        '<div class="field"><label for="vc">인증 코드</label><input id="vc" autocomplete="off"></div><button class="btn" type="submit">열기</button> <span class="msg" role="status"></span>' +
+        '<div class="field"><label for="vc">인증 코드</label><input id="vc" autocomplete="off" aria-describedby="vc-msg"></div><button class="btn" type="submit">열기</button> <span class="msg" id="vc-msg" role="status"></span>' +
         '<p style="margin-top:.6rem;font-size:.85rem">인증 코드 ' + TBD + "</p></form>";
     } else {
       body = '<div class="y-tiles"><a class="y-tile" href="#/yeonseong/vault/journal"><b>기도일지</b><span>본인 계정 전용</span></a><a class="y-tile" href="#/yeonseong/vault/siblings"><b>2008년 메시지</b><span>해당 계정 전용</span></a><a class="y-tile" href="#/yeonseong/vault/aftermath"><b>2013년 메시지</b><span>수신자별 계정</span></a><a class="y-tile" href="#/yeonseong/vault/records"><b>관련 기록</b><span>일지와 함께 남은 기록</span></a><a class="y-tile" href="#/yeonseong/vault/photos"><b>증거물 사진</b><span>현장과 물건의 사진</span></a></div>';
     }
-    return { site: "yeonseong", html: yShell('<main class="y-main"><p><a href="#/yeonseong/member">← 신도 전용</a></p><h1>후반 보관함</h1>' + body + "</main>", "member") };
+    return { site: "yeonseong", html: yShell('<main class="y-main"><p><a class="y-back" href="#/yeonseong/member">← 신도 전용</a></p><h1>후반 보관함</h1>' + body + "</main>", "member") };
   });
   function vaultGuard(fn) { return memberGuard(function (a) { if (ls("saimun.vault") !== "1") return views.yVault(); return fn(a); }); }
-  function vWrap(title, body) { return { site: "yeonseong", html: yShell('<main class="y-main"><p><a href="#/yeonseong/vault">← 후반 보관함</a></p><h1>' + title + "</h1>" + body + "</main>", "member") }; }
+  function vWrap(title, body) { return { site: "yeonseong", html: yShell('<main class="y-main"><p><a class="y-back" href="#/yeonseong/vault">← 후반 보관함</a></p><h1>' + title + "</h1>" + body + "</main>", "member") }; }
   function gated(id, title, note, body) {
     var ok = ss("saimun.auth." + id) === "1";
     if (ok) seeVault(id);
@@ -421,7 +421,9 @@
   views.vAftermath = vaultGuard(function (tab) {
     tab = tab === "jaeseong" ? "jaeseong" : "mijeong";
     var m = X.aftermath[tab];
-    var tabs = '<div class="tabs" role="tablist"><a role="tab" class="btn" style="background:' + (tab === "mijeong" ? "#e8873a" : "#fff;color:#3d2e26;border-color:#cdb08d") + '" aria-selected="' + (tab === "mijeong") + '" href="#/yeonseong/vault/aftermath/mijeong">한미정 수신본</a><a role="tab" class="btn" style="background:' + (tab === "jaeseong" ? "#e8873a" : "#fff;color:#3d2e26;border-color:#cdb08d") + '" aria-selected="' + (tab === "jaeseong") + '" href="#/yeonseong/vault/aftermath/jaeseong">문재성 수신본</a></div>';
+    var tabs = '<nav class="tabs" aria-label="수신자별 메시지">' + [["mijeong", "한미정 수신본"], ["jaeseong", "문재성 수신본"]].map(function (x) {
+      return '<a class="btn"' + (tab === x[0] ? ' aria-current="page"' : "") + ' href="#/yeonseong/vault/aftermath/' + x[0] + '">' + x[1] + "</a>";
+    }).join("") + "</nav>";
     var msg = '<div class="msg-card"><p class="meta">' + esc("수신 " + m.to) + "</p><blockquote>" + esc(m.body) + "</blockquote></div>";
     return vWrap("2013년 메시지", tabs + gated("after-" + tab, "수신자 계정으로 열기", esc(m.to) + " 수신본은 수신자 계정으로만 열립니다.", msg));
   });
@@ -468,8 +470,17 @@
       '<div class="taskbar"><div class="tb-left"><span class="tb-start">사이문</span><button class="tb-task" type="button" data-tb-browser aria-pressed="false" hidden>브라우저</button></div>' +
       '<div class="tb-right"><button class="tb-btn" type="button" data-fs-toggle>전체 화면</button><button class="tb-btn" type="button" data-help><span aria-hidden="true">💡</span> 힌트</button><button class="tb-btn" type="button" data-leave-desktop>사건 화면으로</button><span class="tb-clock" aria-label="현재 시각">' + clockText() + "</span></div></div></div>" };
   };
+  /* 탭 제목을 화면 이름으로 바꾸고, 바뀐 이름만 낭독한다. v.title이 없으면 화면의 큰 제목을 쓴다 */
+  function retitle(v, root) {
+    var h = root.querySelector("h1"), t = v.title || "", site = v.site === "yeonseong" ? "연성회" : "사이문";
+    if (!t && h) { h = h.cloneNode(true); h.querySelectorAll("small,.tbd").forEach(function (x) { x.remove(); }); t = h.textContent.trim(); }
+    var full = t.indexOf(site) === 0 && !/검색 결과$/.test(t) ? t : t + " · " + site;
+    if (document.title === full) return;
+    document.title = full; document.getElementById("announce").textContent = full;
+  }
+  function deskTitle() { retitle({ site: "desktop", title: "데스크탑" }, stage); }
   function bwHtml() {
-    var v = resolve(B.path);
+    var v = B.view = resolve(B.path);
     return '<section class="bw bw-open" role="dialog" aria-label="브라우저 창" aria-modal="false"><div class="bw-bar"><span class="bw-title">브라우저</span><span class="bw-ctl"><button class="bw-m" type="button" data-bw-min aria-label="브라우저 최소화">&#8211;</button><button class="bw-x" type="button" data-bw-close aria-label="브라우저 닫기">×</button></span></div>' +
       '<div class="bw-tool"><button class="bw-back" type="button" data-bw-back aria-label="뒤로 가기"' + (B.stack.length ? "" : " disabled") + '>←</button>' +
       '<div class="bw-addr" role="textbox" aria-readonly="true" aria-label="주소">' + esc(addrOf(B.path)) + '</div></div>' +
@@ -485,6 +496,7 @@
     if (old) bw.classList.remove("bw-open");
     applyPos(bw);
     bw.hidden = B.min;
+    if (B.min) deskTitle(); else retitle(B.view, bw);
     var t = stage.querySelector(".tb-task"); if (t) { t.hidden = false; t.setAttribute("aria-pressed", B.min ? "false" : "true"); }
     if (focus && !B.min) { var pg = bw.querySelector(".bw-page"); pg.setAttribute("tabindex", "-1"); pg.focus({ preventScroll: true }); }
   }
@@ -511,6 +523,7 @@
   function bwMin(on) {
     B.min = on;
     var bw = stage.querySelector(".bw"); if (bw) bw.hidden = on;
+    if (on || !bw) deskTitle(); else retitle(B.view, bw);
     var t = stage.querySelector(".tb-task"); if (t) t.setAttribute("aria-pressed", on ? "false" : "true");
     if (on) { if (t) t.focus(); } else if (bw) { var pg = bw.querySelector(".bw-page"); if (pg) pg.focus({ preventScroll: true }); }
   }
@@ -542,7 +555,7 @@
   document.addEventListener("pointercancel", endDrag);
   window.addEventListener("resize", function () { var bw = stage.querySelector(".bw"); if (bw) applyPos(bw); });
   function bwClose() {
-    var slot = stage.querySelector(".bw-slot"); B.open = false; B.min = false;
+    var slot = stage.querySelector(".bw-slot"); B.open = false; B.min = false; deskTitle();
     var finish = function () { if (slot) slot.innerHTML = ""; var t = stage.querySelector(".tb-task"); if (t) { t.hidden = true; } var ic = stage.querySelector("[data-open-browser]"); if (ic) ic.focus(); };
     var bw = slot && slot.querySelector(".bw");
     if (bw && !reduce.matches) { bw.classList.add("bw-closing"); setTimeout(finish, 160); } else finish();
@@ -595,8 +608,7 @@
     cur = v.name || null;
     app.setAttribute("data-site", v.site);
     stage.innerHTML = '<div class="' + (plain ? "" : v.cls || "") + '">' + v.html + "</div>";
-    document.title = (v.site === "yeonseong" ? "연성회 蓮聖會" : "사이문 SAIMUN");
-    if (v.site === "desktop" && B.open) bwRender(false);
+    if (v.site === "desktop" && B.open) bwRender(false); else retitle(v, stage);
     if (!stage.querySelector(".cover")) visited();
     Sound.sync();
     stage.classList.remove("is-leaving");
@@ -716,6 +728,12 @@
       return;
     }
     var inB = inBrowser(t);
+    if (t.classList.contains("skip")) {
+      /* 주소(#)를 바꾸면 다른 화면으로 넘어가므로, 초점만 본문으로 옮긴다 */
+      e.preventDefault();
+      var to = stage.querySelector(".bw:not([hidden]) main") || stage.querySelector("main") || stage;
+      to.setAttribute("tabindex", "-1"); to.focus(); return;
+    }
     if (t.hasAttribute("data-help")) { openHelp(); return; }
     if (t.hasAttribute("data-sound")) {
       Sound.toggle(); showSound(); return;
@@ -750,6 +768,7 @@
   }
   setInterval(function () { var c = stage.querySelector(".tb-clock"); if (c) c.textContent = clockText(); }, 20000);
   document.addEventListener("input", function (e) {
+    e.target.removeAttribute("aria-invalid");
     if (e.target.hasAttribute("data-vol")) { Sound.set(Number(e.target.value) / 100); showSound(); }
   });
   /* 빈칸이 있으면 안내하고 그 칸으로 옮긴다 */
@@ -757,9 +776,10 @@
     return list.some(function (x) {
       var el = f.querySelector(x[0]);
       if (el.value.trim()) return false;
-      m.textContent = x[1]; el.focus(); return true;
+      wrong(m, el, x[1]); return true;
     });
   }
+  function wrong(m, el, text) { m.textContent = text; el.setAttribute("aria-invalid", "true"); el.focus(); }
   document.addEventListener("submit", function (e) {
     var f = e.target, m = msgOf(f), inB = inBrowser(f);
     e.preventDefault();
@@ -773,25 +793,25 @@
       if (blank(f, m, [["#pl-id", "아이디를 입력하세요."], ["#pl-pw", "비밀번호를 입력하세요."]])) return;
       var idOk = C.portal.id == null || id.trim() === C.portal.id;
       if (idOk && check(C.portal.password, pw)) { ss("saimun.portal", "1"); reach("portal"); ss("saimun.portal.id", id.trim()); nav(inB, "#/portal/mail"); }
-      else m.textContent = C.portal.password == null ? "비밀번호 값이 정해지지 않았습니다." : "아이디 또는 비밀번호가 맞지 않습니다.";
+      else wrong(m, f.querySelector("#pl-pw"), C.portal.password == null ? "비밀번호 값이 정해지지 않았습니다." : "아이디 또는 비밀번호가 맞지 않습니다.");
     } else if (f.id === "p-search") {
       var q = f.querySelector("#q").value.trim();
       if (q) nav(inB, "#/portal/search/" + encodeURIComponent(q));
     } else if (f.id === "member-login") {
       if (blank(f, m, [["#ml-id", "신도 ID를 입력하세요."], ["#ml-pw", "비밀번호를 입력하세요."]])) return;
       if (check(C.member.password, f.querySelector("#ml-pw").value)) { ss("saimun.member", "1"); reach("member"); nav(inB, "#/yeonseong/member"); }
-      else m.textContent = C.member.password == null ? "비밀번호 값이 정해지지 않았습니다." : "계정 정보가 맞지 않습니다.";
+      else wrong(m, f.querySelector("#ml-pw"), C.member.password == null ? "비밀번호 값이 정해지지 않았습니다." : "계정 정보가 맞지 않습니다.");
     } else if (f.id === "vault-gate") {
       if (!materialsOk()) { m.textContent = "아직 확인하지 못한 자료가 있습니다."; return; }
       if (blank(f, m, [["#vc", "인증 코드를 입력하세요."]])) return;
       if (check(C.vault.authCode, f.querySelector("#vc").value)) { ls("saimun.vault", "1"); reach("vault"); refresh(inB); }
-      else m.textContent = C.vault.authCode == null ? "인증 코드 값이 정해지지 않았습니다." : "코드가 맞지 않습니다.";
+      else wrong(m, f.querySelector("#vc"), C.vault.authCode == null ? "인증 코드 값이 정해지지 않았습니다." : "코드가 맞지 않습니다.");
     } else if (f.hasAttribute("data-auth")) {
       var key = f.getAttribute("data-auth");
       var pwv = key === "journal" ? C.journal.password : C.member.password;
       if (blank(f, m, [["#a-id-" + key, "열람 계정을 입력하세요."], ["#a-pw-" + key, "비밀번호를 입력하세요."]])) return;
       if (check(pwv, f.querySelector('input[type="password"]').value)) { ss("saimun.auth." + key, "1"); refresh(inB); }
-      else m.textContent = pwv == null ? "비밀번호 값이 정해지지 않았습니다." : "계정 정보가 맞지 않습니다.";
+      else wrong(m, f.querySelector("#a-pw-" + key), pwv == null ? "비밀번호 값이 정해지지 않았습니다." : "계정 정보가 맞지 않습니다.");
     }
   });
 

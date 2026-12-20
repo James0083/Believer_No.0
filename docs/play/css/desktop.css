@@ -16,7 +16,7 @@
 .g-bin{background:linear-gradient(#aeb7c2,#6f7a88)}
 .taskbar{position:absolute;left:0;right:0;bottom:0;height:3rem;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:0 .6rem;background:rgba(10,16,24,.88);border-top:1px solid rgba(255,255,255,.14);z-index:5}
 .tb-left,.tb-right{display:flex;align-items:center;gap:.5rem}
-.tb-start{padding:.3rem .8rem;border-radius:6px;background:#2a4f96;font-weight:700;letter-spacing:.1em;font-size:.85rem}
+.tb-start{white-space:nowrap;padding:.3rem .8rem;border-radius:6px;background:#2a4f96;font-weight:700;letter-spacing:.1em;font-size:.85rem}
 .tb-task,.tb-btn{padding:.3rem .7rem;border:1px solid rgba(255,255,255,.25);border-radius:6px;background:rgba(255,255,255,.08);color:#fff;font-size:.8125rem}
 .tb-task[aria-pressed="true"]{background:rgba(255,255,255,.2)}
 .tb-task[hidden]{display:none}
@@ -41,6 +41,9 @@
 .bw-back{width:2.1rem;height:2rem;border:1px solid #b5bacd;border-radius:6px;background:#fff;font-size:1rem}
 .bw-back:disabled{opacity:.4}
 .bw-addr{flex:1;padding:.35rem .8rem;border:1px solid #b5bacd;border-radius:999px;background:#fff;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* min-height:0 이 없으면 사이트의 min-height:100vh 때문에 창보다 길어져 아래쪽이 잘린다 */
+.bw .bw-view{min-height:0}
+.bw-tool :focus-visible{outline-color:#1c2033}
 .bw-view{flex:1;overflow:auto;position:relative;background:#fff}
 .bw-page:focus{outline:none}
 .bw-view [data-site]{min-height:0}
@@ -55,7 +58,9 @@
 .bw-view[data-site="yeonseong"]{background:#fff8ec}
 @media (max-width:760px){
   .bw{left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto!important;height:auto!important;border-radius:0}
-  .bw-bar{cursor:default}
+  .bw-bar{cursor:default;padding-top:0;padding-bottom:0}
+  .bw-m,.bw-x,.bw-back{width:2.75rem;height:2.75rem}
+  .taskbar button{min-height:2.75rem}
   .d-icons{display:none}
   .tb-btn{padding:.3rem .45rem}
 }
@@ -75,8 +80,8 @@
 .end-result{margin-top:2rem;padding:1.3rem;border:1px solid #f2b457;border-radius:8px;background:#151925}
 .end-result h2{font-size:1.1rem;margin-bottom:.4rem}
 .photo-grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));margin-top:1rem}
-.photo-box{display:grid;place-items:center;aspect-ratio:4/3;border:2px dashed #c9a67a;border-radius:10px;background:#fff;color:#8a6f5d}
-.photo-slot figcaption{font-size:.85rem;margin-top:.3rem;color:#8a6f5d}
+.photo-box{display:grid;place-items:center;aspect-ratio:4/3;border:2px dashed #c9a67a;border-radius:10px;background:#fff;color:#7a5f4d}
+.photo-slot figcaption{font-size:.85rem;margin-top:.3rem;color:#7a5f4d}
 @media (prefers-reduced-motion:reduce){.desk-enter .desk,.bw-open,.bw-closing{animation:none!important}}
 
 /* 좁은 화면: 작업 표시줄 글자가 두 줄로 깨지지 않게 한다 */
@@ -86,3 +91,4 @@
   .taskbar button{white-space:nowrap;padding-left:.45rem;padding-right:.45rem;font-size:.8rem}
   .taskbar .tb-clock,.taskbar [data-fs-toggle]{display:none}
 }
+@media (max-width:340px){.tb-start{display:none}}
