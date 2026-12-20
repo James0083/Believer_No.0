@@ -57,32 +57,86 @@
   /* ---------- 화면 ---------- */
   var views = {};
 
-  views.gate = function () {
-    return { site: "saimun", html:
-      '<div class="gate"><div class="gate-top">' + brand() + '<span style="color:#9aa3b5;font-size:.85rem">일상과 사건 사이</span></div>' +
-      '<div class="threshold"><div class="gate-sides side side-day"><span class="side-label">일상</span></div>' +
-      '<div class="door" id="door"><div class="door-frame"><span class="door-glow"></span><span class="leaf leaf-l"></span><span class="leaf leaf-r"></span></div></div>' +
-      '<div class="gate-sides side side-case"><span class="side-label">사건</span><span class="side-hint">문을 열어 사건 파일을 펼치세요</span></div></div>' +
-      '<div class="gate-copy"><h1>사이문 SAIMUN</h1><p class="tag">아직 풀리지 않은 사건의 기록을 엽니다.</p>' +
-      '<h2 class="shelf-title">문을 고르세요</h2><div class="case-list">' +
-      '<button class="case-card" type="button" data-open-case="yeonseonghoe"><h2>《연성회 기자 실종사건》</h2><p>사라진 선배의 취재를 잇는 기자가 됩니다.</p><span class="go">문 열기</span></button>' +
-      '<button class="case-card" type="button" disabled><h2>다음 문</h2><p>준비 중</p><span class="go">닫힘</span></button>' +
-      '</div></div><footer class="foot"><span>제작 | 사이문</span><span>saimun</span></footer></div>' + helpFab() };
-  };
+  /* ---------- 표지 · 책장 · 사건책 ---------- */
+  var MARK = '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M3 30V7.2L12 4.6V7L5.2 9V30Z"/><path d="M12 3.8L21 1V31L12 28.2V25.8L18.2 27.6V4.3L12 6.2Z"/></svg>';
+  var ARROW = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10h15M12 5l5 5-5 5"/></svg>';
+  function eBrand() { return '<a class="e-brand" href="#/shelf">' + MARK + "<span>사이문</span><small>SAIMUN</small></a>"; }
+  function sndBtn() {
+    var on = Sound.on();
+    return '<button class="snd" type="button" data-sound aria-pressed="' + on + '" aria-label="배경 소리"><span class="snd-label" aria-hidden="true">소리 ' + (on ? "켜짐" : "꺼짐") + '</span>' +
+      '<span class="snd-ring" aria-hidden="true"><svg viewBox="0 0 22 22"><line x1="3" y1="7" x2="3" y2="15"/><line x1="7" y1="4" x2="7" y2="18"/><line x1="11" y1="2" x2="11" y2="20"/><line x1="15" y1="4" x2="15" y2="18"/><line x1="19" y1="7" x2="19" y2="15"/><path class="slash" d="M3 19L19 3"/></svg></span></button>';
+  }
+  function book() {
+    return '<span class="book"><b>연성회 기자<br>실종사건</b><img src="assets/case-01-photo.webp" alt="" width="756" height="654"><em>01</em></span>';
+  }
+  /* 마지막 방문 시각. 1시간 안에 다시 오면 표지를 건너뛴다 */
+  function visited() { ls("saimun.visit", String(Date.now())); }
+  function recentVisit() {
+    var gap = Date.now() - Number(ls("saimun.visit") || 0);
+    return gap >= 0 && gap < C.caseBook.coverSkipMinutes * 60000;
+  }
+  function fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function enterFs() {
+    var el = document.documentElement, fn = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!fn || fsOn()) return;
+    try { var r = fn.call(el); if (r && r.catch) r.catch(function () {}); } catch (err) {}
+  }
 
-  views.caseYs = function () {
-    var from = ss("saimun.fromDoor") === "1"; ss("saimun.fromDoor", "0");
-    return { site: "saimun", cls: from ? "case-from-door" : "", html:
-      '<header class="gate-top">' + brand() + "</header>" +
-      '<main class="case-page case-rise"><p class="crumb"><a href="#/">사이문</a> / 사건</p>' +
-      "<h1>《연성회 기자 실종사건》</h1><p class=\"lead\">아직 풀리지 않은 사건의 기록을 엽니다.<br>당신은 사라진 선배의 취재를 잇는 기자입니다.</p>" +
-      '<section class="open-panel" aria-labelledby="op"><h2 id="op">사건 열기</h2>' +
-      '<p class="fs-note">전체 화면으로 보기를 권합니다(F11 또는 아래 버튼).</p>' +
-      '<p class="fs-sub">전체 화면이 되면 새 데스크탑 화면이 나옵니다. 그 화면의 브라우저로 사건의 기록을 찾아 나가세요.</p>' +
-      '<div class="fs-actions"><button class="btn btn-fs" type="button" data-fs>전체 화면으로 보기</button>' +
-      '<button class="btn btn-ghost" type="button" data-go-desktop>전체 화면 없이 계속</button></div>' +
-      '<p class="msg fs-msg" role="status"></p></section></main>' + helpFab() };
+  views.cover = function () {
+    return { site: "saimun", html:
+      '<main class="cover"><div class="cover-top"><span class="e-brand">' + MARK + "<span>사이문</span></span>" + sndBtn() + "</div>" +
+      '<h1 class="cover-title">SAIMUN</h1>' +
+      '<div class="cover-foot"><p class="cover-fs"><strong>이 사건은 전체 화면으로 진행됩니다.</strong><span>사건을 열면 자동으로 바뀌고, Esc를 누르면 돌아옵니다.</span></p>' +
+      '<div class="cover-act"><button class="e-link" type="button" data-cover="window">창 모드로 열기</button>' +
+      '<button class="cover-open" type="button" data-cover="full">사건 열기<i><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M6 3h9v9"/></svg></i></button></div></div></main>' };
   };
+  views.shelf = function () {
+    return { site: "saimun", html:
+      '<div class="shelf"><header class="e-top">' + eBrand() + '<div class="e-ctl">' + sndBtn() + "</div></header>" +
+      "<h1>아직 풀리지 않은 사건의 기록을 엽니다.</h1>" +
+      '<main class="shelf-scene"><div class="shelf-wall"></div><button class="shelf-book" type="button" data-take aria-label="《연성회 기자 실종사건》 사건책 꺼내기">' + book() + "</button></main>" +
+      '<footer class="e-foot">제작 | 사이문</footer></div>' };
+  };
+  views.caseYs = function () {
+    var open = ss("saimun.case") === "1";
+    var eye = '<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M1.5 11S5 4.500 11 4.500 20.500 11 20.500 11 17 17.500 11 17.500 1.500 11 1.500 11Z"/><circle cx="11" cy="11" r="2.800"/><path class="off" d="M3 19L19 3"/></svg>';
+    var form = open
+      ? '<p class="say">열어 둔 기록이 있습니다.</p><p class="code-msg"></p><button class="go-btn" type="button" data-enter-case><span>이어서 보기</span>' + ARROW + "</button>"
+      : '<form id="case-code" novalidate><label for="cc">사건책의 암호를 입력하세요.</label><div class="code-box"><input id="cc" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="암호 입력" aria-describedby="cc-msg"><button class="eye" type="button" data-eye aria-label="암호 보기" aria-pressed="false">' + eye + '</button></div><p class="code-msg" id="cc-msg" role="alert"></p><button class="go-btn" type="submit"><span>기록 열기</span>' + ARROW + "</button></form>";
+    return { site: "saimun", html:
+      '<div class="opened"><header class="e-top">' + eBrand() + '<div class="e-ctl">' + sndBtn() + '<a class="e-link" href="#/shelf">← 책장으로</a></div></header>' +
+      '<main class="spread">' + book() + '<section class="leaf-page">' + MARK + "<h1>《연성회 기자 실종사건》</h1>" + form +
+      (ss("saimun.window") === "1" || fsOn() ? "" : '<p class="fs-line">기록을 열면 전체 화면으로 바뀝니다.</p>') + "</section></main></div>" };
+  };
+  function enterCase() {
+    ss("saimun.case", "1");
+    if (ss("saimun.window") !== "1") enterFs();
+    location.hash = "#/desktop";
+  }
+
+  /* 배경 소리: 파일 없이 낮은 방 소리를 만든다. 표지·책장·사건책에서만 난다 */
+  var Sound = (function () {
+    var ctx, gain, want = false;
+    function build() {
+      var A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
+      ctx = new A(); gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination);
+      var buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), d = buf.getChannelData(0), v = 0;
+      for (var i = 0; i < d.length; i++) { v = (v + (Math.random() * 2 - 1) * .02) / 1.02; d[i] = v * 3.5; }
+      for (var k = 0, m = 2000; k < m; k++) d[d.length - m + k] = d[d.length - m + k] * (1 - k / m) + d[k] * (k / m);
+      var n = ctx.createBufferSource(); n.buffer = buf; n.loop = true;
+      var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420; n.connect(lp); lp.connect(gain); n.start();
+      [55, 82.4, 110.3].forEach(function (f, i) { var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; g.gain.value = .12 / (i + 1); o.connect(g); g.connect(gain); o.start(); });
+      return true;
+    }
+    function apply() {
+      var play = want && app.getAttribute("data-site") === "saimun";
+      if (play && !ctx && !build()) return;
+      if (!ctx) return;
+      if (play && ctx.state === "suspended") ctx.resume();
+      gain.gain.setTargetAtTime(play ? .22 : 0, ctx.currentTime, .4);
+    }
+    return { on: function () { return want; }, toggle: function () { want = !want; apply(); }, sync: apply };
+  })();
 
   views.portalLogin = function () {
     return { site: "portal", html:
@@ -388,7 +442,9 @@
   function resolve(hash) {
     var p = hash.replace(/^#\/?/, "").replace(/\/+$/, "").split("/").map(decodeURIComponent);
     var a = p[0] || "";
-    if (a === "") return views.gate();
+    if (a === "") return recentVisit() ? views.shelf() : views.cover();
+    if (a === "cover") return views.cover();
+    if (a === "shelf") return views.shelf();
     if (a === "case") return views.caseYs();
     if (a === "ending") return views.ending();
     if (a === "desktop") return views.desktop();
@@ -413,7 +469,7 @@
       }
       return (views[map[b]] || views.yHome)();
     }
-    return views.gate();
+    return views.shelf();
   }
 
   function paint(v) {
@@ -421,6 +477,8 @@
     stage.innerHTML = '<div class="' + (v.cls || "") + '">' + v.html + "</div>";
     document.title = (v.site === "yeonseong" ? "연성회 蓮聖會" : "사이문 SAIMUN");
     if (v.site === "desktop" && B.open) bwRender(false);
+    if (!stage.querySelector(".cover")) visited();
+    Sound.sync();
     stage.classList.remove("is-leaving");
     stage.classList.remove("is-entering"); void stage.offsetWidth;
     if (!reduce.matches) stage.classList.add("is-entering");
@@ -445,8 +503,22 @@
     if (!t) return;
     var inB = inBrowser(t);
     if (t.hasAttribute("data-help")) { openHelp(); return; }
-    if (t.hasAttribute("data-fs")) { goFullscreen(t); return; }
-    if (t.hasAttribute("data-go-desktop")) { location.hash = "#/desktop"; return; }
+    if (t.hasAttribute("data-sound")) {
+      Sound.toggle(); var son = Sound.on();
+      t.setAttribute("aria-pressed", String(son)); t.querySelector(".snd-label").textContent = "소리 " + (son ? "켜짐" : "꺼짐"); return;
+    }
+    if (t.hasAttribute("data-cover")) {
+      var win = t.getAttribute("data-cover") === "window";
+      ss("saimun.window", win ? "1" : "0"); if (!win) enterFs();
+      var cv = stage.querySelector(".cover"); if (cv) cv.classList.add("leaving");
+      setTimeout(function () { location.hash = "#/shelf"; }, reduce.matches ? 0 : 500); return;
+    }
+    if (t.hasAttribute("data-take")) { t.classList.add("taking"); setTimeout(function () { location.hash = "#/case"; }, reduce.matches ? 0 : 420); return; }
+    if (t.hasAttribute("data-enter-case")) { enterCase(); return; }
+    if (t.hasAttribute("data-eye")) {
+      var ci = document.getElementById("cc"), show = ci.type === "password";
+      ci.type = show ? "text" : "password"; t.setAttribute("aria-pressed", String(show)); t.setAttribute("aria-label", show ? "암호 숨기기" : "암호 보기"); ci.focus(); return;
+    }
     if (t.hasAttribute("data-fs-toggle")) { toggleFs(); return; }
     if (t.hasAttribute("data-leave-desktop")) { location.hash = "#/case"; return; }
     if (t.hasAttribute("data-tb-browser")) { if (B.open && !B.min) bwMin(true); else bwOpen(); return; }
@@ -461,25 +533,7 @@
       return;
     }
     if (t.hasAttribute("data-logout")) { ss("saimun.portal", "0"); nav(inB, "#/portal/home"); refresh(inB); return; }
-    var oc = t.getAttribute("data-open-case");
-    if (oc) {
-      ss("saimun.fromDoor", "1");
-      var gate = stage.querySelector(".gate"), door = document.getElementById("door");
-      if (reduce.matches || !gate) { location.hash = "#/case"; return; }
-      gate.classList.add("opening"); door.classList.add("opening");
-      setTimeout(function () { location.hash = "#/case"; }, 1000);
-      return;
-    }
   });
-  function goFullscreen(btn) {
-    var msg = stage.querySelector(".fs-msg"), el = document.documentElement;
-    if (!el.requestFullscreen) { if (msg) msg.textContent = "이 브라우저에서는 전체 화면 버튼을 쓸 수 없습니다. F11을 누르거나 '전체 화면 없이 계속'을 누르세요."; return; }
-    var pr;
-    try { pr = el.requestFullscreen(); } catch (err) { pr = Promise.reject(err); }
-    Promise.resolve(pr).then(function () { location.hash = "#/desktop"; }, function () {
-      if (msg) msg.textContent = "전체 화면으로 바꾸지 못했습니다. F11을 누르거나 '전체 화면 없이 계속'을 누르세요.";
-    });
-  }
   function toggleFs() {
     if (document.fullscreenElement) { if (document.exitFullscreen) document.exitFullscreen(); }
     else if (document.documentElement.requestFullscreen) { try { var r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(function () {}); } catch (err) {} }
@@ -488,7 +542,12 @@
   document.addEventListener("submit", function (e) {
     var f = e.target, m = msgOf(f), inB = inBrowser(f);
     e.preventDefault();
-    if (f.id === "portal-login") {
+    if (f.id === "case-code") {
+      var ci = f.querySelector("#cc"), cm = f.querySelector(".code-msg"), given = ci.value.trim();
+      if (given && check(C.caseBook.code, given)) { enterCase(); return; }
+      cm.textContent = given ? "암호가 맞지 않습니다." : "암호를 입력하세요.";
+      f.querySelector(".code-box").classList.add("bad"); ci.setAttribute("aria-invalid", "true"); ci.focus(); ci.select();
+    } else if (f.id === "portal-login") {
       var id = f.querySelector("#pl-id").value, pw = f.querySelector("#pl-pw").value;
       var idOk = C.portal.id == null || id.trim() === C.portal.id;
       if (idOk && check(C.portal.password, pw)) { ss("saimun.portal", "1"); ss("saimun.portal.id", id.trim()); nav(inB, "#/portal/mail"); }

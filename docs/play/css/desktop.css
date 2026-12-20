@@ -55,6 +55,7 @@
   .tb-btn{padding:.3rem .45rem}
 }
 /* 결말 */
+.crumb{font-size:.85rem;color:#9aa3b5;margin-bottom:2.2rem}
 [data-site="ending"]{background:#0d0f16;color:#ebe7de;min-height:100vh}
 .end-wrap{max-width:44rem;margin:0 auto;padding:3rem clamp(1rem,5vw,2rem) 5rem}
 .end-wrap h1{font-size:clamp(1.7rem,5vw,2.3rem);margin:.4rem 0 1.5rem}

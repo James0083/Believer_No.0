@@ -3,6 +3,13 @@ window.SAIMUN_CONFIG = {
   /* true이면 비밀번호·코드 값이 미정인 관문이 미리보기로 열린다. 값 확정 후 false. */
   previewWhenUnset: true,
 
+  caseBook: {
+    /* 사건책을 여는 암호(임시). 나중에 short uuid 등으로 바꾼다. 명함 뒷면 비밀번호(portal.password)와는 다른 값이다.
+       정적 사이트라 소스를 보면 알 수 있으므로 실제 보안 장치가 아니다. */
+    code: "wlgPfjqm",
+    coverSkipMinutes: 60      /* 이 시간 안에 다시 오면 표지를 건너뛴다 */
+  },
+
   domain: null,                 /* 게임 도메인(saimun 영문 표기, 도메인 미정) */
   portal: {
     id: null,                   /* 포털 ID */
