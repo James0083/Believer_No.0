@@ -9,6 +9,9 @@
   /* 취재 수첩 아이콘: 스프링 수첩과 연필 */
   var NOTE_ICON = '<svg class="note-ic" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="7" width="24" height="29" rx="3" fill="#8a2f2a"/><rect x="8.500" y="11" width="19" height="22.500" rx="1" fill="#fff8e6"/><path d="M11.500 17.500h13M11.500 22h13M11.500 26.500h6" stroke="#b08d62" stroke-width="1.700"/><path d="M11.500 4.500v6M18 4.500v6M24.500 4.500v6" stroke="#f0e4cd" stroke-width="2.400" stroke-linecap="round"/><path d="M33.600 13.800l3.600 2.700L26.400 31l-4.600 2.400 1-5.100z" fill="#f2b457" stroke="#5a2a16" stroke-linejoin="round"/></svg>';
   /* 값이 아직 없는 입력칸: 아무 값이나 넣으면 열린다는 것을 알려 준다 */
+  function mailFrom() { return esc(C.mail.fromId + "@") + (C.mail.fromDomain ? esc(C.mail.fromDomain) : TBD); }
+  function idIn(v, ids) { return ids.indexOf(v.trim().toLowerCase()) >= 0; }
+  function plain(v) { return v.toUpperCase().replace(/[^0-9A-Z]/g, ""); }   /* 인증 코드는 줄표와 대소문자를 따지지 않는다 */
   function draftNote(v) { return v == null && preview() ? '<p class="draft-note"><b>제작 중</b> 값이 정해지지 않아 지금은 아무 글자나 입력하면 열립니다.</p>' : ""; }
 
   function val(v) { return v == null || v === "" ? TBD : esc(v); }
@@ -282,7 +285,7 @@
   function mailGuard(fn) { return function () { if (ss("saimun.portal") !== "1") return views.portalLogin(); return fn(); }; }
   views.portalMail = mailGuard(function () {
     function row(path, u, lines, date) {
-      return '<li><a href="#/portal/mail/' + path + '"' + (u ? ' class="unread"' : "") + '><span class="dot">' + (u ? '<span class="sr-only">안 읽음</span>' : "") + '</span><span><span class="sr-only">보낸 사람 </span>' + val(C.mail.from) + '</span><span><span class="sr-only">제목 </span>' + val(path === "first" ? C.mail.subject : null) +
+      return '<li><a href="#/portal/mail/' + path + '"' + (u ? ' class="unread"' : "") + '><span class="dot">' + (u ? '<span class="sr-only">안 읽음</span>' : "") + '</span><span><span class="sr-only">보낸 사람 </span>' + mailFrom() + '</span><span><span class="sr-only">제목 </span>' + (path === "first" ? "" : "Re: ") + val(C.mail.subject) +
         ' <span class="mail-pre">' + esc(lines.slice(0, 2).join(" ")) + '</span></span><span class="date"><span class="sr-only">날짜 </span>' + date + "</span></a></li>";
     }
     return { site: "portal", html: portalShell('<div class="mail-box">' + mailSide() + '<section class="card"><h1 class="mail-h">받은메일함 <small>안 읽은 메일 ' + unread() + '</small></h1><div class="mail-cols" aria-hidden="true"><span></span><span>보낸 사람</span><span>제목</span><span>날짜</span></div>' +
@@ -292,7 +295,7 @@
   views.portalMailFirst = mailGuard(function () {
     reach("mail");
     var m = X.firstMail, hp = C.mail.homepageAddress;
-    var from = C.mail.from ? esc(C.mail.from) : esc(m.senderLine), to = esc(C.mail.to || C.portal.id + "@" + C.portal.mailDomain);
+    var from = mailFrom(), to = esc(C.mail.to || C.portal.id + "@" + C.portal.mailDomain);
     function reply(who, text) { return '<section class="reply"><h2>회신 · ' + who + "</h2><p>" + esc(text) + "</p></section>"; }
     return { site: "portal", title: "메일 읽기", html: portalShell('<div class="mail-box">' + mailSide() + '<article class="card mail-body"><a class="mail-back" href="#/portal/mail">← 받은메일함</a><h1>' + (C.mail.subject ? esc(C.mail.subject) : "제목 " + TBD) + '</h1><dl class="mail-head">' +
       "<dt>발신</dt><dd>" + from + "</dd><dt>수신</dt><dd>" + to + "</dd><dt>날짜</dt><dd>" + val(C.mail.date) + "</dd></dl>" +
@@ -306,7 +309,7 @@
     if (!allSeen()) return views.portalMail();
     ls("saimun.final.read", "1"); toast();
     var m = X.firstMail;
-    return { site: "portal", title: "메일 읽기", html: portalShell('<div class="mail-box">' + mailSide() + '<article class="card mail-body"><a class="mail-back" href="#/portal/mail">← 받은메일함</a><h1>제목 ' + TBD + '</h1><dl class="mail-head"><dt>발신</dt><dd>' + (C.mail.from ? esc(C.mail.from) : esc(m.senderLine)) + "</dd><dt>수신</dt><dd>" + (esc(C.mail.to || C.portal.id + "@" + C.portal.mailDomain)) + "</dd><dt>날짜</dt><dd>방금</dd></dl>" +
+    return { site: "portal", title: "메일 읽기", html: portalShell('<div class="mail-box">' + mailSide() + '<article class="card mail-body"><a class="mail-back" href="#/portal/mail">← 받은메일함</a><h1>Re: ' + val(C.mail.subject) + '</h1><dl class="mail-head"><dt>발신</dt><dd>' + (mailFrom()) + "</dd><dt>수신</dt><dd>" + (esc(C.mail.to || C.portal.id + "@" + C.portal.mailDomain)) + "</dd><dt>날짜</dt><dd>방금</dd></dl>" +
       X.lastMail.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + '<p class="mail-go"><button class="btn" type="button" data-ending>사건의 전말 확인하기</button></p></article></div>', "mail") };
   });
 
@@ -331,7 +334,7 @@
   }
   /* 실제 종교 단체 홈페이지의 구성을 따른다: 대표 문구 → 소식과 로그인 → 안내 → 활동 사진 */
   views.yHome = function () {
-    var quick = [["service", "대외 봉사", "매주 일요일 오전"], ["dawn", "여명의식", "매주 토요일 해 질 무렵"], ["education", "교리 교육", "매주 수요일 오후 7시"], ["confession", "연화고백", "일대일, 비공개"]];
+    var quick = [["service", "대외 봉사", "매주 일요일 오전"], ["dawn", "여명의식", "매주 토요일 오후 7시 30분"], ["education", "교리 교육", "매주 수요일 오후 7시"], ["confession", "연화고백", "일대일, 비공개"]];
     var login = ss("saimun.member") === "1"
       ? "<p><b>" + esc(ss("saimun.member.id") || "신도") + '</b>님, 평안한 하루 보내세요.</p><a class="btn" href="#/yeonseong/member">신도 전용 화면</a>'
       : '<p>신도이신가요? 로그인하고 일정과 안내를 확인하세요.</p><a class="btn" href="#/yeonseong/member">신도 로그인</a>';
@@ -364,7 +367,7 @@
       '<table class="y-table"><thead><tr><th>과정</th><th>일정</th><th>담당</th></tr></thead><tbody><tr><td>정기 교리 교육</td><td>매주 수요일 오후 7시 (2층 교육실)</td><td>한상훈 원로님</td></tr><tr><td>신규 신도 교육</td><td>가입 후 별도 안내</td><td>한상훈 원로님</td></tr></tbody></table>', "education") };
   };
   views.yDawn = function () {
-    return { site: "yeonseong", html: yPage("여명의식", "<p>매주 토요일 해 질 무렵(오후 7시), 60분. 신도를 위한 시간입니다.</p><p>인도자님이 이끌고 원로님이 돕습니다. 차를 준비하며, 드시는 것은 자유입니다.</p><p><a href=\"#/yeonseong/notice/1\">11월 여명의식 안내 보기</a></p>", "dawn") };
+    return { site: "yeonseong", html: yPage("여명의식", "<p>매주 토요일 오후 7시 30분, 60분. 신도를 위한 시간입니다.</p><p>인도자님이 이끌고 원로님이 돕습니다. 차를 준비하며, 드시는 것은 자유입니다.</p><p><a href=\"#/yeonseong/notice/1\">11월 여명의식 안내 보기</a></p>", "dawn") };
   };
   views.yConfession = function () {
     return { site: "yeonseong", html: yPage("연화고백",
@@ -389,15 +392,15 @@
     });
   }
   views.mRoster = mPage("roster", "신도명부 · 탈퇴 기록",
-    "<p>" + X.roster.note + "</p>" + table(["번호", "이름", "입교", "상태"], X.roster.rows.map(function (w) { return [null].concat(w); })) +
-    "<h2>탈퇴 기록</h2>" + table(["번호", "이름", "탈퇴", "비고"], X.roster.left.map(function (w) { return [null].concat(w); })));
+    "<p>" + X.roster.note + "</p>" + table(["번호", "이름", "입교 · 직분", "상태"], X.roster.rows) +
+    "<h2>탈퇴 기록</h2>" + table(["번호", "이름", "탈퇴", "비고"], X.roster.left));
   views.mConfession = mPage("confession", "연화고백 신청 · 일정 안내",
     '<h2>일정 안내</h2><pre class="sched">' + esc(X.confessionForm) + "</pre><h2>신청 기록</h2>" + table(["항목", "내용"], X.confessionApply));
   views.mMessages = mPage("messages", "문재성 관련 메시지", "<p>2013년</p>" + X.jaeseong.map(function (m) { return msgCard("보낸 사람 " + (m[0] || "신도 " + TBD), m[1]); }).join(""));
   views.mRecording = mPage("recording", "녹음 재생",
     '<div class="player"><button type="button" disabled aria-label="재생 (음성 제작 대기)">▶</button><div class="bar" aria-hidden="true"></div><span>00:00</span></div>' + pending("녹음이"));
   views.mRecontact = mPage("recontact", "재연락 기록",
-    msgCard(C.recontact.date + " · 시각 " + val(C.recontact.time) + "<br>보낸 사람 한상훈 원로 · 받는 사람 서지혜", X.recontact));
+    msgCard(C.recontact.date + " " + val(C.recontact.time) + "<br>보낸 사람 한상훈 원로 · 받는 사람 서지혜", X.recontact));
 
   /* 후반 보관함 */
   function seenKeys() { try { return JSON.parse(ls("saimun.seen") || "[]"); } catch (e) { return []; } }
@@ -462,7 +465,7 @@
     return ok ? body : authForm(id, title, note);
   }
   views.vJournal = vaultGuard(function () {
-    return vWrap("기도일지", gated("journal", "본인 계정으로 열기", "이 기록은 작성한 본인의 계정으로만 열립니다. 관리자 계정으로도 열리지 않습니다.", X.journal.map(function (j) { return msgCard(j[0], j[1]); }).join("")));
+    return vWrap("기도일지", gated("journal", "본인 계정으로 열기", "이 기록은 작성한 본인의 계정으로만 열립니다. 관리자 계정으로도 열리지 않습니다.<br><b>비밀번호 힌트</b> · 하나뿐인 동생의 번호, 그리고 동생에게 처음 약속한 해", X.journal.map(function (j) { return msgCard(j[0], j[1]); }).join("")));
   });
   views.vRecords = vaultGuard(function () {
     seeVault("records");
@@ -895,18 +898,18 @@
       if (q) nav(inB, "#/portal/search/" + encodeURIComponent(q));
     } else if (f.id === "member-login") {
       if (blank(f, m, [["#ml-id", "신도 ID를 입력하세요."], ["#ml-pw", "비밀번호를 입력하세요."]])) return;
-      if (check(C.member.password, f.querySelector("#ml-pw").value)) { ss("saimun.member", "1"); ss("saimun.member.id", f.querySelector("#ml-id").value.trim()); reach("member"); refresh(inB); }
+      if (idIn(f.querySelector("#ml-id").value, C.member.ids) && check(C.member.password, f.querySelector("#ml-pw").value)) { ss("saimun.member", "1"); ss("saimun.member.id", f.querySelector("#ml-id").value.trim().toLowerCase()); reach("member"); refresh(inB); }
       else wrong(m, f.querySelector("#ml-pw"), C.member.password == null ? "비밀번호 값이 정해지지 않았습니다." : "계정 정보가 맞지 않습니다.");
     } else if (f.id === "vault-gate") {
       if (!materialsOk()) { m.textContent = "아직 확인하지 못한 자료가 있습니다."; return; }
       if (blank(f, m, [["#vc", "인증 코드를 입력하세요."]])) return;
-      if (check(C.vault.authCode, f.querySelector("#vc").value)) { ls("saimun.vault", "1"); reach("vault"); refresh(inB); }
+      if (check(plain(C.vault.authCode), plain(f.querySelector("#vc").value))) { ls("saimun.vault", "1"); reach("vault"); refresh(inB); }
       else wrong(m, f.querySelector("#vc"), C.vault.authCode == null ? "인증 코드 값이 정해지지 않았습니다." : "코드가 맞지 않습니다.");
     } else if (f.hasAttribute("data-auth")) {
       var key = f.getAttribute("data-auth");
       var pwv = key === "journal" ? C.journal.password : C.member.password;
       if (blank(f, m, [["#a-id-" + key, "열람 계정을 입력하세요."], ["#a-pw-" + key, "비밀번호를 입력하세요."]])) return;
-      if (check(pwv, f.querySelector('input[type="password"]').value)) { ss("saimun.auth." + key, "1"); refresh(inB); }
+      if (idIn(f.querySelector("#a-id-" + key).value, [C.gates[key]]) && check(pwv, f.querySelector('input[type="password"]').value)) { ss("saimun.auth." + key, "1"); refresh(inB); }
       else wrong(m, f.querySelector("#a-pw-" + key), pwv == null ? "비밀번호 값이 정해지지 않았습니다." : "계정 정보가 맞지 않습니다.");
     }
   });

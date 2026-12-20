@@ -46,6 +46,10 @@ a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tag{font-size:11px;line-height:1.6;border:1px solid currentColor;border-radius:999px;padding:0 8px;white-space:nowrap}
 .t-now{color:var(--ok)} .t-old{color:var(--warn)} .t-kind{color:var(--muted)} .t-pub{color:var(--accent)}
 .go{font-size:12px;color:var(--accent);font-weight:700}
+a.todo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin-top:16px;padding:18px 20px;background:var(--accent);color:var(--paper);border-radius:8px;text-decoration:none}
+a.todo b{display:block;font-family:var(--display);font-size:20px}
+a.todo span{font-size:14px}a.todo .open{font-weight:700}
+a.todo:hover{filter:brightness(1.08)}a.todo:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .note{margin-top:36px;font-size:12px;color:var(--muted)}
 </style>
 </head>
@@ -55,18 +59,22 @@ a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <h1>연성회 기자실종사건 허브</h1>
   <p>1인 추리게임 프로젝트의 자료를 한곳에서 엽니다. 카드를 누르면 새 탭으로 열립니다.</p>
   <div class="status" role="note">
-    <span><b>현재 정본</b> 부르릉_v5.9.5.md (2026-12-20)</span>
+    <span><b>현재 정본</b> 부르릉_v5.9.6.md (2026-12-20)</span>
     <span><b>기준</b> 정본의 Drive 파일과 문서 안의 버전·수정일</span>
     <span><b>허브 정리일</b> 2026-12-20</span>
   </div>
+  <a class="todo" href="newsletter.html">
+    <span><b>여명 소식지 수정 목록</b>미리캔버스에서 손으로 고칠 내용 13건</span>
+    <span class="open">목록 열기 →</span>
+  </a>
 </header>
 
 <section>
   <h2>기준 자료</h2>
   <p class="lede">설정의 기준이 되는 정본과, 정본을 바탕으로 정리한 문서입니다.</p>
   <div class="grid">
-    <a class="card" href="https://drive.google.com/file/d/1Zof06CXdbMYxlKzH4Y8o3Bcjd6IQ5KV-/view" target="_blank" rel="noopener">
-      <h3>정본 부르릉_v5.9.5</h3>
+    <a class="card" href="https://drive.google.com/file/d/1Z749qN5ZXGyotb9XQhc9sFKCUQbwyd86/view" target="_blank" rel="noopener">
+      <h3>정본 부르릉_v5.9.6</h3>
       <p>사건·인물·교단·단서·제작 상태를 통합 관리하는 유일한 기준 문서입니다.</p>
       <div class="meta"><span class="tag t-now">현행</span><span class="tag t-kind">Drive 파일</span></div>
       <span class="go">열기 →</span>

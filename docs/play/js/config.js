@@ -23,22 +23,26 @@ window.SAIMUN_CONFIG = {
     mailDomain: "saimun.com"    /* clapsteel0530@ 뒤의 포털 도메인 */
   },
   mail: {
-    from: null,                 /* 윤선희 첫 메일 발신 주소 */
+    fromId: "lotus001",         /* 첫 메일을 보낸 주소의 @ 앞부분. 이름은 어디에도 밝히지 않는다(7.8) */
+    fromDomain: null,           /* @ 뒤의 연성회 주소(미정) */
     to: null,
-    subject: null,
+    subject: "서지혜 씨를 찾고 계신가요?",
     date: "2016.10.29 (토)",    /* 서지혜가 사라진 다음날, 토요일. 다음날 일요일, 박수철은 봉사에서 돌아오는 신도와 간부 사이에 섞여 본당으로 잠입한다(사용자 결정) */
     homepageAddress: null       /* 메일 본문 마지막 줄의 홈페이지 주소 */
   },
+  /* 신도 전용. 아이디는 lotus + 신도 번호 세 자리. 처음 받는 비밀번호는 모두 같고, 바꾸지 않은 사람이 많다 */
   member: {
-    lotusDigits: null,          /* lotus 뒤 번호 자릿수 */
-    password: null
+    ids: ["lotus213", "lotus007", "lotus004"],   /* 서지혜, 한미정, 문재성. 번호는 content.js의 신도명부와 같아야 한다 */
+    password: "saebyeok2000"    /* 취재노트에 적는다 */
   },
-  journal: { password: null },  /* 기도일지 PW(본인 전용) */
+  journal: { password: "0072008" },   /* 동생(한미정)의 신도 번호 + 동생에게 처음 약속한 해. 한상훈 본인이 바꾼 비밀번호 */
+  /* 보관함 자료마다 열 수 있는 아이디. 비밀번호는 기도일지만 다르다 */
+  gates: { journal: "lotus008", siblings: "lotus007", "after-mijeong": "lotus007", "after-jaeseong": "lotus004" },
   vault: {
-    authCode: null,             /* 인증 코드 */
+    authCode: "KQ7-4MX",         /* 인증 코드. 미분류자료의 쪽지 조각 두 장에 나누어 적는다 */
     requiredMaterialKeys: []    /* 모아야 하는 세 사망 자료의 키(미정) */
   },
-  recontact: { date: "2016.10.28 (금)", time: null },   /* 재연락 문자. 본문은 content.js */
+  recontact: { date: "2016.10.28 (금)", time: "오후 6:40" },   /* 재연락 문자. 본문은 content.js */
   /* 결말: 모든 사건을 추리하고 박수철이 납치된 곳을 찾았을 때 열린다. 값이 정해지면 previewWhenUnset을 false로. */
   ending: {
     requiredClueKeys: [],       /* 모두 확인해야 하는 단서의 키(미정) */

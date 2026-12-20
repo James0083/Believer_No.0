@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>여명 소식지 수정 목록 · 연성회 허브</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{
+  --paper:#f3f0ea; --card:#fffdf9; --ink:#241f1c; --muted:#6b625b; --rule:#d9d2c8;
+  --accent:#8a3b2e; --accent-soft:#f2ded9; --ok:#2a6f6a; --warn:#94600f;
+  --display:"Noto Serif KR","Batang",serif; --body:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#161312; --card:#201c1a; --ink:#efe9e2; --muted:#a39a91; --rule:#38312c;
+    --accent:#e3957f; --accent-soft:#3a2420; --ok:#7fcbc4; --warn:#e7b768; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#161312; --card:#201c1a; --ink:#efe9e2; --muted:#a39a91; --rule:#38312c;
+  --accent:#e3957f; --accent-soft:#3a2420; --ok:#7fcbc4; --warn:#e7b768; color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:780px;margin:0 auto;padding-block:28px 72px}
+a{color:var(--accent)}
+h1{font-family:var(--display);font-size:28px;margin:18px 0 6px;text-wrap:balance}
+h2{font-family:var(--display);font-size:19px;margin:36px 0 0;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.lede{margin:0;color:var(--muted);font-size:14px}h2+.lede{margin-top:10px}
+.bar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;padding:8px 14px;background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:6px;font-size:14px}
+.fix{list-style:none;margin:0;padding:0}
+.fix li{display:flex;gap:12px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.fix li>div{flex:1;min-width:0}
+.fix input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--ok)}
+.fix label{font-weight:700;cursor:pointer}
+.fix dl{display:grid;grid-template-columns:5em 1fr;gap:6px 10px;margin:8px 0 0;font-size:14px}
+dt{color:var(--muted)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.old{color:var(--muted)}
+.new{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:16px;font-weight:700}
+.fix p{margin:8px 0 0;font-size:13px;color:var(--muted)}
+button{min-height:36px;padding:0 12px;border:1px solid var(--accent);border-radius:6px;background:none;color:var(--accent);font:700 13px var(--body);cursor:pointer}
+button:hover{background:var(--accent-soft)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fix li:has(:checked) label{color:var(--ok)}.fix li:has(:checked) dl,.fix li:has(:checked) p{opacity:.6}
+.keep{margin-top:36px;font-size:14px}
+@media (max-width:520px){.fix dl{grid-template-columns:1fr;gap:2px}.fix dt:not(:first-child){margin-top:6px}}
+</style>
+</head>
+<body>
+<main>
+<a href="./">← 연성회 허브</a>
+<h1>여명 소식지 수정 목록</h1>
+<p class="lede">미리캔버스에서 손으로 고칠 내용입니다. 복사를 눌러 붙여 넣고, 고친 항목에 표시하세요.</p>
+<div class="bar"><span id="count" role="status">고친 항목 0 / 13</span><a href="https://drive.google.com/file/d/1U0rtKsyVAY9Qkix17a3Jdi2SWw8elDCY/view" target="_blank" rel="noopener">지금 소식지 보기</a></div>
+<section><h2>꼭 고칠 곳</h2>
+<ol class="fix">
+  <li><input type="checkbox" id="must1"><div><label for="must1">1쪽 · 표지 날짜</label>
+    <dl><dt>지금</dt><dd class="old">2016년 11월 8일</dd><dt>바꿀 문구</dt><dd class="new"><span>2016년 10월 29일</span><button type="button" aria-label="1쪽 · 표지 날짜 문구 복사">복사</button></dd></dl><p>11월 8일은 화요일이고, 박수철이 잠입한 10월 30일보다 뒤입니다. 10월 29일은 여명의식이 있는 토요일입니다.</p></div></li>
+  <li><input type="checkbox" id="must2"><div><label for="must2">1쪽 · 정기 모임 안내, 여명의식</label>
+    <dl><dt>지금</dt><dd class="old">매 주 토요일 해질 무렵 (오후 7시)</dd><dt>바꿀 문구</dt><dd class="new"><span>매주 토요일 오후 7시 30분</span><button type="button" aria-label="1쪽 · 정기 모임 안내, 여명의식 문구 복사">복사</button></dd></dl><p>시작 시각을 오후 7시 30분으로 정했습니다. 그때는 이미 해가 져 있어 “해 질 무렵”은 뺍니다.</p></div></li>
+  <li><input type="checkbox" id="must3"><div><label for="must3">1쪽 · 봉사 활동 첫째 줄</label>
+    <dl><dt>지금</dt><dd class="old">이번 주 봉사 · [활동 내용]</dd><dt>바꿀 문구</dt><dd class="new"><span>이번 주 봉사 · 겨울나기 물품 나눔</span><button type="button" aria-label="1쪽 · 봉사 활동 첫째 줄 문구 복사">복사</button></dd></dl><p>홈페이지 소식에 맞춘 내용입니다.</p></div></li>
+  <li><input type="checkbox" id="must4"><div><label for="must4">1쪽 · 봉사 활동 둘째 줄</label>
+    <dl><dt>지금</dt><dd class="old">[날짜·시각] · [집결 장소]</dd><dt>바꿀 문구</dt><dd class="new"><span>10월 30일(일) 오전 9시 · 본관 안내실 앞</span><button type="button" aria-label="1쪽 · 봉사 활동 둘째 줄 문구 복사">복사</button></dd></dl><p>오전 9시와 집결 장소는 제안입니다. 바꿔도 됩니다.</p></div></li>
+  <li><input type="checkbox" id="must5"><div><label for="must5">1쪽 · 봉사 활동 셋째 줄</label>
+    <dl><dt>지금</dt><dd class="old">준비물 · [준비사항]</dd><dt>바꿀 문구</dt><dd class="new"><span>준비물 · 편한 옷과 운동화</span><button type="button" aria-label="1쪽 · 봉사 활동 셋째 줄 문구 복사">복사</button></dd></dl><p>홈페이지 소식에 맞춘 내용입니다.</p></div></li>
+  <li><input type="checkbox" id="must6"><div><label for="must6">1쪽 · 맨 아래 연락처</label>
+    <dl><dt>지금</dt><dd class="old">031-XXX-XXXX | www.miridi.com</dd><dt>바꿀 문구</dt><dd class="new"><span>포털 사이문에서 &#x27;연성회&#x27;를 검색하세요</span><button type="button" aria-label="1쪽 · 맨 아래 연락처 문구 복사">복사</button></dd></dl><p>miridi.com은 게임과 상관없는 주소입니다. 바꿀 문구는 홈페이지를 찾는 힌트도 됩니다.</p></div></li>
+</ol>
+</section>
+<section><h2>넣으면 좋은 문장</h2>
+<ol class="fix">
+  <li><input type="checkbox" id="add1"><div><label for="add1">1쪽 · 봉사 활동 맨 아래</label>
+    <dl><dt>지금</dt><dd class="old">연성회에 가입하지 않은 분도 환영합니다. (이 문장은 그대로 두고 아래에 추가)</dd><dt>추가</dt><dd class="new"><span>봉사를 마치면 모두 함께 본관으로 돌아옵니다.</span><button type="button" aria-label="1쪽 · 봉사 활동 맨 아래 문구 복사">복사</button></dd></dl><p>박수철이 봉사에서 돌아오는 사람들 사이에 섞여 들어간 것을 짐작하게 하는 단서입니다.</p></div></li>
+</ol>
+</section>
+<section><h2>글자만 다듬을 곳</h2>
+<ol class="fix">
+  <li><input type="checkbox" id="small1"><div><label for="small1">1쪽 · 정기 모임 안내, 봉사활동</label>
+    <dl><dt>지금</dt><dd class="old">매 주 일요일 오전</dd><dt>바꿀 문구</dt><dd class="new"><span>매주 일요일 오전</span><button type="button" aria-label="1쪽 · 정기 모임 안내, 봉사활동 문구 복사">복사</button></dd></dl></div></li>
+  <li><input type="checkbox" id="small2"><div><label for="small2">1쪽 · 정기 모임 안내, 정기교육</label>
+    <dl><dt>지금</dt><dd class="old">매 주 수요일 오후 7시 (2층 교육실 / 한상훈 원로님)</dd><dt>바꿀 문구</dt><dd class="new"><span>매주 수요일 오후 7시 (2층 교육실 / 한상훈 원로님)</span><button type="button" aria-label="1쪽 · 정기 모임 안내, 정기교육 문구 복사">복사</button></dd></dl></div></li>
+  <li><input type="checkbox" id="small3"><div><label for="small3">1쪽 · 가운데 칸 제목</label>
+    <dl><dt>지금</dt><dd class="old">이번주 봉사 활동</dd><dt>바꿀 문구</dt><dd class="new"><span>이번 주 봉사 활동</span><button type="button" aria-label="1쪽 · 가운데 칸 제목 문구 복사">복사</button></dd></dl></div></li>
+  <li><input type="checkbox" id="small4"><div><label for="small4">2쪽 · 전할 말씀</label>
+    <dl><dt>지금</dt><dd class="old">처음에는 도움이 되었던 습관도 상황 / 이 / 달라지면</dd><dt>바꿀 문구</dt><dd class="new"><span>처음에는 도움이 되었던 습관도 상황이 달라지면</span><button type="button" aria-label="2쪽 · 전할 말씀 문구 복사">복사</button></dd></dl><p>“이”만 한 줄에 떨어져 있습니다. 이어서 써 주세요.</p></div></li>
+  <li><input type="checkbox" id="small5"><div><label for="small5">2쪽 · 둘째 사진 설명</label>
+    <dl><dt>지금</dt><dd class="old">봉사물품을 준비하는 김병철·한미정 원로님.</dd><dt>바꿀 문구</dt><dd class="new"><span>봉사 물품을 준비하는 김병철·한미정 원로님.</span><button type="button" aria-label="2쪽 · 둘째 사진 설명 문구 복사">복사</button></dd></dl></div></li>
+</ol>
+</section>
+<section><h2>명함에서 고칠 곳</h2>
+<p class="lede">소식지는 아니지만 손으로 함께 고쳐야 하는 곳입니다.</p>
+<ol class="fix">
+  <li><input type="checkbox" id="card1"><div><label for="card1">명함 앞면 · 메일 주소</label>
+    <dl><dt>지금</dt><dd class="old">clapsteel0530@포털주소</dd><dt>바꿀 문구</dt><dd class="new"><span>clapsteel0530@saimun.com</span><button type="button" aria-label="명함 앞면 · 메일 주소 문구 복사">복사</button></dd></dl><p>포털 주소가 saimun.com으로 정해졌습니다. 인쇄하기 전에 실제로 쓸 수 있는 도메인인지 확인해 주세요.</p></div></li>
+</ol>
+</section>
+<p class="keep"><b>그대로 둘 곳:</b> 연화고백 안내, 연성회 주소, 2쪽의 나머지 내용.</p>
+<p class="lede">표시한 내용은 이 브라우저에만 저장됩니다. 정리일 2026-12-20.</p>
+</main>
+<script>
+var boxes=[].slice.call(document.querySelectorAll(".fix input")),KEY="saimun-admin-newsletter",done=[];
+try{done=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){}
+function count(){document.getElementById("count").textContent="고친 항목 "+boxes.filter(function(b){return b.checked}).length+" / "+boxes.length}
+boxes.forEach(function(b){b.checked=done.indexOf(b.id)>=0;b.addEventListener("change",function(){
+  count();try{localStorage.setItem(KEY,JSON.stringify(boxes.filter(function(x){return x.checked}).map(function(x){return x.id})))}catch(e){}})});
+count();
+document.querySelectorAll(".new button").forEach(function(b){b.addEventListener("click",function(){
+  var t=b.previousElementSibling;function say(m){b.textContent=m;setTimeout(function(){b.textContent="복사"},1500)}
+  function pick(){getSelection().selectAllChildren(t);say("글자를 선택했습니다")}
+  navigator.clipboard?navigator.clipboard.writeText(t.textContent).then(function(){say("복사했습니다")},pick):pick();
+})});
+</script>
+</body>
+</html>
