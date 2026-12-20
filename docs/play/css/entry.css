@@ -78,14 +78,15 @@ body:has([data-site="saimun"]){background:#15100d}
 .cover.parted .door.l{transform:translateX(-105%)}
 .cover.parted .door.r{transform:translateX(105%)}
 /* 책장: 벽은 배경, 사건책은 따로 떨어진 요소 */
-.shelf{--dy:min(0px,50vh - 92px - var(--W)*.1914);--base:calc(50vh + var(--W)*.1914 + var(--dy));--bh:min(var(--W)*.3648,var(--base) - 158px,124vw);position:relative;height:100vh;min-height:30rem;overflow:hidden;color:var(--brown);background:#d8bd98 url(../assets/shelf-wall.webp) 50% calc(50% + var(--dy))/var(--W) auto no-repeat}
+.shelf{--dy:min(0px,50vh - 92px - var(--W)*.1914);--base:calc(50vh + var(--W)*.1914 + var(--dy));--bh:min(var(--W)*.3648,var(--base) - 158px,124vw);position:relative;height:100vh;min-height:30rem;overflow:hidden;color:#fff5df;
+  /* 그림 위에 짙은 갈색을 덮어 저녁빛으로 만든다. 사건책은 덮개 위에 놓여 제 색 그대로 떠오른다 */
+  background:linear-gradient(#1b0e0980,#21110b44 14%,transparent 24%,transparent 82%,#10080552),radial-gradient(ellipse 82% 90% at 55% 56%,transparent 39%,#1b0c0559),linear-gradient(#1c0b0488,#1c0b0488),#5b3a25 url(../assets/shelf-wall.webp?v=2) 50% calc(var(--base) - var(--W)*.51015)/var(--W) auto no-repeat}
+.shelf .e-top{border-color:rgba(255,245,223,.3)}
 @supports (height:100dvh){.shelf{--dy:min(0px,50dvh - 92px - var(--W)*.1914);--base:calc(50dvh + var(--W)*.1914 + var(--dy));height:100dvh}}
-.shelf::before{content:"";position:absolute;inset:0 0 auto;height:190px;background:linear-gradient(rgba(230,207,175,.85) 60%,rgba(230,207,175,0));-webkit-mask-image:linear-gradient(90deg,transparent 14%,#000 36%,#000 64%,transparent 86%);mask-image:linear-gradient(90deg,transparent 14%,#000 36%,#000 64%,transparent 86%)}
 .shelf>*{position:relative}.shelf>main{position:static}.shelf h1{position:relative;margin:0;padding:22px 1rem 0;text-align:center;font-family:var(--serif);font-weight:400;font-size:clamp(1.05rem,1.75vw,1.6rem);line-height:1.5;letter-spacing:.01em}
 .shelf-book{position:absolute;left:calc(50% - var(--W)*.0023);top:calc(var(--base) - var(--bh));width:calc(var(--bh)*.7195);margin-left:calc(var(--bh)*-.35975);padding:0;border:0;background:none;transform-origin:50% 91.57%;transition:transform .35s cubic-bezier(.2,.7,.2,1),filter .35s}
 .shelf-book img{display:block;width:100%;height:auto}
 .shelf-book:hover,.shelf-book:focus-visible{transform:scale(1.035);filter:drop-shadow(-10px 6px 14px rgba(50,22,8,.4))}
-.shelf-book:focus-visible{outline-color:var(--brown)}
 .shelf .e-foot{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:.75rem;letter-spacing:.1em;color:#f0dcbd}
 /* 사건책 펼침 */
 .opened{position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr;color:var(--brown);background:#dfc5a2 url(../assets/case-desk.webp) 50% 50%/cover no-repeat}
@@ -138,8 +139,16 @@ body:has([data-site="saimun"]){background:#15100d}
   .cover{--gap:clamp(21px,6vw,48px)}.cover-top{top:calc(max(32px,5.35vh) - 14px)}.cover-foot{bottom:max(24px,4.5vh);flex-direction:column;align-items:stretch}.cover-act{justify-content:space-between}
   .cover .snd-label,.opened .snd-label,.shelf .snd-label{display:none}
   .e-top{height:64px}.e-top .e-brand small{display:none}.e-ctl{gap:.7rem}.snd-box{gap:.1rem}.snd-vol{width:56px}
+}
+/* 좁거나 낮은 화면: 펼친 두 면 대신 오른쪽 면만 크게 보인다 */
+@media (max-width:700px),(max-height:560px){
   .spread-wrap{width:min(26rem,92vw)}.spread{grid-template-columns:1fr;aspect-ratio:780/1094}.leaf-right{padding:1.5% 1.8%}.ribbon{left:3.846%;width:21.8%}.leaf-cover{display:none}
   .moving .leaf-cover{display:block;position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 50%}.leaf-cover .in{display:none}.leaf-cover .out{transform:none;-webkit-backface-visibility:visible;backface-visibility:visible}
 }
-@media (max-height:560px) and (min-width:701px){.leaf-page{padding-block:.6rem}.leaf-page .no{display:none}.code-box{margin-top:.8rem}}
+@media (min-width:701px) and (max-width:1000px) and (min-height:561px){.spread-wrap{--bw:min(90vw,calc((100vh - 205px)*1.426))}}
+@media (max-height:560px){
+  .spread{aspect-ratio:auto}.spread-wrap{padding:.8rem 0 1.4rem}.leaf-page{padding-block:1.4rem}.leaf-page .no{margin-bottom:.7rem}.code-box{margin-top:.8rem}
+  .ribbon{width:15%}.e-top{height:54px}
+}
+@media (max-height:500px){.shelf{min-height:20rem;--bh:min(var(--W)*.3648,var(--base) - 108px,124vw)}.shelf h1{padding-top:10px;font-size:1rem}}
 @media (prefers-reduced-motion:reduce){.snd[aria-pressed="true"] line{transform:scaleY(.8)}}

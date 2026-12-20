@@ -1,7 +1,7 @@
 /* 포털 「사이문」. 2010년대 국내 포털의 인상만 빌린다: 초록 한 색, 각진 검색창(4px), 흰 바탕과 회색 선.
    --pa 는 글자와 버튼용(흰색과 대비 4.6:1), --pb 는 로고·테두리·강조선용 밝은 초록 */
 [data-site="portal"]{--pa:#08873f;--pd:#066b32;--pb:#0fa050;--pl:#e9f7ef;--line:#e1e4e6;--sub:#666;background:#f5f6f8;color:#333;min-height:100vh;font-size:.9375rem;line-height:1.6;word-break:keep-all}
-.p-in{max-width:66rem;margin:0 auto;padding:0 clamp(1rem,3vw,1.5rem)}
+.p-in{max-width:66rem;margin:0 auto;padding:0 clamp(1rem,3cqw,1.5rem)}
 .p-top{background:#fff}
 .p-head{display:flex;align-items:center;gap:1.6rem;padding-top:1.5rem;padding-bottom:1.3rem}
 .p-logo{flex:none;display:block}
@@ -23,7 +23,7 @@
 .p-top .who{flex:none;font-size:.85rem;color:var(--sub)}
 .p-top .who a{display:inline-block;padding:.75rem;margin-right:-.75rem;color:#333;text-decoration:none}.p-top .who a:hover{text-decoration:underline}
 .p-top .who button{margin-left:.4rem;border:1px solid #ccc;background:#fff;color:#333;border-radius:4px;min-height:2.25rem;padding:.25rem .75rem;font-size:.82rem}
-.p-wrap{max-width:66rem;margin:0 auto;padding:1.2rem clamp(1rem,3vw,1.5rem) 2.5rem}
+.p-wrap{max-width:66rem;margin:0 auto;padding:1.2rem clamp(1rem,3cqw,1.5rem) 2.5rem}
 .p-foot{padding:1.2rem;border-top:1px solid var(--line);text-align:center;font-size:.78rem;letter-spacing:.04em;color:var(--sub)}
 .p-grid{display:grid;gap:1rem;align-items:start;grid-template-columns:minmax(0,1fr) 17rem}
 .card{background:#fff;border:1px solid var(--line);border-radius:4px;padding:1.1rem 1.2rem}
@@ -101,11 +101,16 @@
 .login-card .note{margin-top:.5rem;font-size:.82rem;color:var(--sub)}
 .login-links{display:flex;justify-content:center;gap:1.4rem;margin-top:1rem;font-size:.85rem}
 .login-links a{color:var(--sub);text-decoration:none}.login-links a:hover{text-decoration:underline}
-@media (max-width:760px){
+/* 배치는 화면이 아니라 브라우저 창의 폭(win)을 따른다. 창 크기를 바꿔도 깨지지 않게 하기 위해서다 */
+@container win (max-width:900px){
+  .p-grid{grid-template-columns:minmax(0,1fr)}
+  .p-side{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));align-items:start}
+}
+@container win (max-width:760px){
   .p-head{flex-direction:column;align-items:stretch;gap:.8rem;padding-top:1rem;padding-bottom:.9rem}
   .p-search{flex:none;max-width:none}
   .p-menu nav{flex-wrap:nowrap;--px:1rem}.p-top .who button{min-height:2.75rem}.p-menu nav .off{display:none}
-  .p-grid,.mail-box{grid-template-columns:1fr}
+  .mail-box{grid-template-columns:minmax(0,1fr)}
   .news-card.lead{grid-template-columns:1fr;gap:.8rem}
   .mail-cols{display:none}.mail-list{border-top:1px solid #333}
   .mail-list li a{grid-template-columns:.625rem 1fr auto;gap:0 .7rem}.mail-list li a>:nth-child(3){grid-column:2;grid-row:2}
@@ -113,5 +118,10 @@
   .mail-body{padding:1.1rem}.mail-body~*,.mail-box:has(.mail-body) .mail-side{display:none}
 }
 /* 아주 좁은 휴대폰: 메뉴가 두 줄로 꺾이지 않게 아이디를 숨긴다 */
-@media (max-width:360px){.p-top .who>span{display:none}}
-@media (max-width:319px){.p-menu nav{--px:.65rem;white-space:nowrap}}
+@container win (max-width:360px){.p-top .who>span{display:none}}
+@container win (max-width:319px){.p-menu nav{--px:.65rem;white-space:nowrap}}
+/* 높이가 낮은 화면(눕힌 휴대폰): 머리 부분을 줄여 내용을 더 보여 준다 */
+@media (max-height:500px){
+  .p-head{flex-direction:row;align-items:center;gap:1.2rem;padding-top:.6rem;padding-bottom:.5rem}.p-head .p-logo img{width:7.5rem}.p-search{flex:1;height:2.75rem}
+  .p-menu nav a,.p-menu .off,.p-top .who a{padding-top:.55rem;padding-bottom:.55rem}
+}

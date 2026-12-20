@@ -45,13 +45,19 @@
       '</nav><div class="who">' + who + '</div></div></div></header><main class="p-wrap">' + inner + '</main><footer class="p-foot">© SAIMUN</footer>' + helpFab();
   }
   function yShell(inner, cur) {
-    var nav = [["about", "교리"], ["people", "운영진"], ["service", "봉사"], ["education", "교육"], ["dawn", "여명의식"], ["confession", "연화고백"]];
-    return '<header class="y-head"><div class="y-head-in"><a class="y-logo" href="#/yeonseong"><img src="assets/logo-yeonseong.svg" alt=""><span><b>연성회</b><small>蓮聖會</small></span></a><nav class="y-nav" aria-label="연성회 메뉴">' +
+    var nav = [["about", "교리"], ["people", "운영진"], ["service", "봉사"], ["education", "교육"], ["dawn", "여명의식"], ["confession", "연화고백"], ["notice", "소식"]];
+    var util = ss("saimun.member") === "1"
+      ? "<span><b>" + esc(ss("saimun.member.id") || "신도") + '</b>님</span><button type="button" data-logout="member">로그아웃</button>'
+      : '<a href="#/yeonseong/member">로그인</a>';
+    return '<div class="y-util"><div class="y-in">' + util + '</div></div><header class="y-head"><div class="y-in y-head-in"><a class="y-logo" href="#/yeonseong"><img src="assets/logo-yeonseong.svg" alt=""><span><b>연성회</b><small>蓮聖會</small></span></a><nav class="y-nav" aria-label="연성회 메뉴">' +
       nav.map(function (n) { return '<a href="#/yeonseong/' + n[0] + '"' + (cur === n[0] ? ' aria-current="page"' : "") + ">" + n[1] + "</a>"; }).join("") +
       '<a class="member" href="#/yeonseong/member"' + (cur === "member" ? ' aria-current="page"' : "") + ">신도 전용</a></nav></div></header>" + inner +
-      '<footer class="y-foot">긴 밤을 함께 견디는 사람들 · 연성회<br>문의: 본문 제작 대기</footer>' + helpFab();
+      '<footer class="y-foot"><div class="y-in"><b>연성회 蓮聖會</b><p>긴 밤을 함께 견디는 사람들</p><p>문의 · 본관 안내실 ' + tmpTag() + "</p></div></footer>" + helpFab();
   }
-  function yPage(title, body, cur) { return yShell('<main class="y-main"><h1>' + title + "</h1>" + body + "</main>", cur); }
+  function yCrumb(list) { return '<nav class="y-crumb" aria-label="현재 위치"><a href="#/yeonseong">홈</a>' + list.map(function (x) { return '<span aria-hidden="true">›</span>' + (x[1] ? '<a href="' + x[1] + '">' + x[0] + "</a>" : "<span>" + x[0] + "</span>"); }).join("") + "</nav>"; }
+  function yPage(title, body, cur) { return yShell('<main class="y-in y-main">' + yCrumb([[title]]) + "<h1>" + title + "</h1>" + body + "</main>", cur); }
+  function tmpTag() { return '<span class="y-tmp" title="임시로 채운 내용입니다">임시</span>'; }
+  function seenMark(on) { return on ? '<i class="seen">열람함</i>' : ""; }
   function pending() { return '<div class="y-box">' + PEND + "</div>"; }
 
   /* ---------- 화면 ---------- */
@@ -91,7 +97,7 @@
     try { var r = fn.call(el); if (r && r.catch) r.catch(denied); } catch (err) { denied(); }
   }
 
-  function preload() { ["cover-door", "shelf-wall", "case-01-book", "case-01-cover", "case-01-photo", "linen", "ribbon", "case-desk"].forEach(function (n) { new Image().src = "assets/" + n + ".webp"; }); }
+  function preload() { ["cover-door", "shelf-wall", "case-01-book", "case-01-cover", "case-01-photo", "linen", "ribbon", "case-desk"].forEach(function (n) { new Image().src = "assets/" + n + ".webp" + ({ "shelf-wall": "?v=2", "case-01-book": "?v=3", ribbon: "?v=3" }[n] || ""); }); }
   views.cover = function () {
     preload();
     /* 한 장의 그림을 두 문짝이 반씩 보여 준다. 세로 화면은 같은 그림을 부위별로 잘라 다시 배치한다 */
@@ -134,7 +140,7 @@
     return { site: "saimun", name: "shelf", title: "책장", html:
       '<div class="shelf"><header class="e-top">' + eBrand() + '<div class="e-ctl">' + sndBtn() + '<a class="e-link" href="#/cover">' + BACK + "시작 화면</a></div></header>" +
       "<main><h1>아직 풀리지 않은 사건의 기록을 엽니다.</h1>" +
-      '<button class="shelf-book" type="button" data-take aria-label="《연성회 기자 실종사건》 사건책 꺼내기"><img src="assets/case-01-book.webp" alt="" width="672" height="1020"></button></main>' +
+      '<button class="shelf-book" type="button" data-take aria-label="《연성회 기자 실종사건》 사건책 꺼내기"><img src="assets/case-01-book.webp?v=3" alt="" width="672" height="1020"></button></main>' +
       '<footer class="e-foot">제작 | 사이문</footer></div>' };
   };
   views.caseYs = function () {
@@ -145,7 +151,7 @@
       : '<form id="case-code" novalidate><label for="cc">사건책의 암호를 입력하세요.</label><div class="code-box"><input id="cc" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="암호 입력" aria-describedby="cc-msg"><button class="eye" type="button" data-eye aria-label="암호 보기" aria-pressed="false">' + eye + '</button></div><p class="code-msg" id="cc-msg" role="alert"></p><button class="go-btn" type="submit"><span>기록 열기</span>' + ARROW + "</button></form>";
     return { site: "saimun", name: "case", html:
       '<div class="opened"><header class="e-top">' + eBrand() + '<div class="e-ctl">' + sndBtn() + '<a class="e-link" href="#/shelf">' + BACK + '책장으로</a></div></header>' +
-      '<main class="spread-wrap"><div class="spread"><i class="spread-sh"></i><img class="ribbon" src="assets/ribbon.webp" alt="" width="170" height="111">' +
+      '<main class="spread-wrap"><div class="spread"><i class="spread-sh"></i><img class="ribbon" src="assets/ribbon.webp?v=3" alt="" width="170" height="111">' +
       '<div class="leaf-cover"><div class="in"><div class="leaf-left"><img src="assets/case-01-photo.webp" alt="블라인드 사이로 빛이 드는 빈 사무실 책상" width="677" height="584"><span>01</span></div></div><img class="out" src="assets/case-01-cover.webp" alt=""></div><div class="leaf-right"><section class="leaf-page"><p class="no">CASE 01</p>' + "<h1>《연성회 기자 실종사건》</h1>" + form + "</section></div></div>" +
       (ss("saimun.window") === "1" || fsOn() ? "" : '<p class="fs-line">기록을 열면 전체 화면으로 바뀝니다.</p>') + "</main></div>" };
   };
@@ -286,14 +292,41 @@
   });
 
   /* 연성회 공개 */
+  /* 사진 자리에 쓰는 임시 그림 */
+  var Y_ART = {
+    river: '<rect width="320" height="190" fill="#fde6bf"/><circle cx="236" cy="62" r="24" fill="#f3ad5c"/><path d="M0 104Q80 72 160 98T320 88V190H0Z" fill="#a9bb8c"/><path d="M0 150Q90 122 170 146T320 138V190H0Z" fill="#9cc3c9"/><path d="M60 104V72M52 84L60 72L68 84M96 100V62M86 76L96 62L106 76" stroke="#6f8a5e" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g fill="#8a4a22"><circle cx="186" cy="94" r="7"/><path d="M178 128Q178 104 186 104T194 128Z"/><circle cx="214" cy="98" r="7"/><path d="M206 132Q206 108 214 108T222 132Z"/></g>',
+    lunch: '<rect width="320" height="190" fill="#fbe3d0"/><rect y="128" width="320" height="62" fill="#d9a571"/><g stroke="#8a4a22" stroke-width="3"><rect x="52" y="84" width="92" height="56" rx="8" fill="#fffaf0"/><path d="M98 84V140M52 112H98" fill="none"/><rect x="176" y="84" width="92" height="56" rx="8" fill="#fffaf0"/><path d="M222 84V140M222 112H268" fill="none"/></g><g fill="#e58aa5"><circle cx="75" cy="98" r="6"/><circle cx="246" cy="98" r="6"/></g><g fill="#8fa878"><circle cx="75" cy="126" r="6"/><circle cx="246" cy="126" r="6"/></g><path d="M112 66Q106 56 112 46M128 66Q122 56 128 46M196 66Q190 56 196 46M212 66Q206 56 212 46" stroke="#d8a67f" stroke-width="4" fill="none" stroke-linecap="round"/>',
+    box: '<rect width="320" height="190" fill="#f3e3c6"/><rect y="140" width="320" height="50" fill="#cfa77c"/><g stroke="#8a4a22" stroke-width="3" stroke-linejoin="round"><rect x="62" y="92" width="96" height="62" fill="#e7b877"/><path d="M62 92L78 72H142L158 92" fill="#f3cf9a"/><path d="M110 92V116" fill="none"/></g><g><rect x="184" y="126" width="88" height="24" rx="12" fill="#e58aa5"/><rect x="188" y="104" width="80" height="24" rx="12" fill="#f6c177"/><rect x="192" y="82" width="72" height="24" rx="12" fill="#a9bb8c"/></g>'
+  };
+  var Y_ICON = {   /* 안내 네 칸의 선 그림 */
+    service: "M8 26C8 20 14 18 18 22L24 28L30 22C34 18 40 20 40 26C40 34 24 42 24 42S8 34 8 26M24 6V14M14 9L17 15M34 9L31 15",
+    dawn: "M12 32A12 12 0 0 1 36 32M6 32H42M24 10V15M9 17L13 20M39 17L35 20M14 39H34",
+    education: "M24 14C19 10 12 10 7 12V37C12 35 19 35 24 39C29 35 36 35 41 37V12C36 10 29 10 24 14V39",
+    confession: "M24 40C16 34 15 25 24 16C33 25 32 34 24 40M22 39C12 38 7 31 8 23C13 23 16 25 18 28M26 39C36 38 41 31 40 23C35 23 32 25 30 28"
+  };
+  function yGallery() {
+    return '<ul class="y-photos">' + X.yPhotos.map(function (f) { return '<li><svg viewBox="0 0 320 190" aria-hidden="true">' + Y_ART[f.art] + "</svg><b>" + esc(f.title) + '</b><span class="date">' + f.date + "</span></li>"; }).join("") + "</ul>";
+  }
+  function yNoticeList(n) {
+    return '<ul class="y-board">' + X.yNotices.slice(0, n).map(function (x, i) { return '<li><a href="#/yeonseong/notice/' + (i + 1) + '"><span>' + esc(x.title) + '</span><span class="date">' + x.date + "</span></a></li>"; }).join("") + "</ul>";
+  }
+  /* 실제 종교 단체 홈페이지의 구성을 따른다: 대표 문구 → 소식과 로그인 → 안내 → 활동 사진 */
   views.yHome = function () {
+    var quick = [["service", "대외 봉사", "매주 일요일 오전"], ["dawn", "여명의식", "매주 토요일 해 질 무렵"], ["education", "교리 교육", "매월 첫째 토요일 10:30"], ["confession", "연화고백", "일대일, 비공개"]];
+    var login = ss("saimun.member") === "1"
+      ? "<p><b>" + esc(ss("saimun.member.id") || "신도") + '</b>님, 평안한 하루 보내세요.</p><a class="btn" href="#/yeonseong/member">신도 전용 화면</a>'
+      : '<p>신도이신가요? 로그인하고 일정과 안내를 확인하세요.</p><a class="btn" href="#/yeonseong/member">신도 로그인</a>';
     return { site: "yeonseong", title: "연성회 蓮聖會", html: yShell(
-      '<section class="y-hero"><img src="assets/logo-yeonseong.svg" alt="연꽃 위로 떠오르는 태양"><h1>긴 밤을 함께 견디며<br>다가올 새벽을 준비합니다</h1><p>연성회는 봉사동아리에서 시작했습니다. 누구나 드나들 수 있고, 언제든 떠날 수 있습니다.</p></section>' +
-      '<main class="y-main"><blockquote class="y-quote">' + esc(X.doctrine) + '</blockquote><div class="y-tiles">' +
-      '<a class="y-tile" href="#/yeonseong/service"><b>대외 봉사</b><span>매주 일요일 오전. 외부인도 신청할 수 있습니다.</span></a>' +
-      '<a class="y-tile" href="#/yeonseong/dawn"><b>여명의식</b><span>매주 토요일 해 질 무렵</span></a>' +
-      '<a class="y-tile" href="#/yeonseong/education"><b>교리 교육</b><span>매월 첫째 토요일 10:30</span></a>' +
-      '<a class="y-tile" href="#/yeonseong/confession"><b>연화고백</b><span>일대일, 비공개</span></a></div></main>') };
+      '<section class="y-hero"><div class="y-in"><img src="assets/logo-yeonseong.svg" alt="연꽃 위로 떠오르는 태양"><h1>긴 밤을 함께 견디며<br>다가올 새벽을 준비합니다</h1><p><span>연성회는 봉사동아리에서 시작했습니다.</span> <span>누구나 드나들 수 있고, 언제든 떠날 수 있습니다.</span></p></div></section>' +
+      '<main class="y-in y-main y-home"><section class="y-card"><h2><span>소식 ' + tmpTag() + '</span><a href="#/yeonseong/notice">더보기</a></h2>' + yNoticeList(5) + "</section>" +
+      '<section class="y-card y-login" aria-label="신도 로그인">' + login + '<blockquote>' + esc(X.doctrine.split(". ")[1]) + "</blockquote></section>" +
+      '<nav class="y-quick" aria-label="활동 안내">' + quick.map(function (q) { return '<a href="#/yeonseong/' + q[0] + '"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="' + Y_ICON[q[0]] + '"/></svg><span><b>' + q[1] + "</b>" + q[2] + "</span></a>"; }).join("") + "</nav>" +
+      '<section class="y-card y-wide"><h2><span>봉사 활동 ' + tmpTag() + '</span><a href="#/yeonseong/service">더보기</a></h2>' + yGallery() + "</section></main>") };
+  };
+  views.yNotice = function (no) {
+    var n = X.yNotices[Number(no) - 1];
+    if (!n) return { site: "yeonseong", html: yPage("소식", "<p>" + tmpTag() + "</p>" + yNoticeList(X.yNotices.length), "notice") };
+    return { site: "yeonseong", html: yShell('<main class="y-in y-main">' + yCrumb([["소식", "#/yeonseong/notice"], [esc(n.title)]]) + '<article class="y-card y-post"><h1>' + esc(n.title) + '</h1><p class="date">' + n.date + " " + tmpTag() + "</p>" + n.body.map(function (b) { return "<p>" + esc(b) + "</p>"; }).join("") + '</article><p><a class="btn y-list-btn" href="#/yeonseong/notice">목록</a></p></main>', "notice") };
   };
   views.yAbout = function () {
     return { site: "yeonseong", html: yPage("교리",
@@ -302,17 +335,17 @@
   };
   views.yPeople = function () {
     return { site: "yeonseong", html: yPage("운영진",
-      '<ul class="y-list"><li><b>이정호 인도자님</b>여명의식 진행, 가르침</li><li><b>고예진 원로님</b>모집, 입교 안내</li><li><b>문재성 원로님</b>관리, 인사</li><li><b>김병철 원로님</b>봉사, 약제 재고</li><li><b>한미정 원로님</b>재정</li><li><b>[값: 미정]</b>교육</li></ul>', "people") };
+      '<ul class="y-list"><li><b>이정호 인도자님</b>여명의식 진행, 가르침</li><li><b>고예진 원로님</b>모집, 입교 안내</li><li><b>문재성 원로님</b>관리, 인사</li><li><b>김병철 원로님</b>봉사, 물품관리</li><li><b>한미정 원로님</b>재정</li><li><b>[값: 미정]</b>교육</li></ul>', "people") };
   };
   views.yService = function () {
-    return { site: "yeonseong", html: yPage("대외 봉사", "<p>매주 일요일 오전. 김병철 원로님이 맡고 있습니다.</p><p>자율 참여이며 외부인도 신청할 수 있습니다.</p>" + pending(), "service") };
+    return { site: "yeonseong", html: yPage("대외 봉사", "<p>매주 일요일 오전. 김병철 원로님이 맡고 있습니다.</p><p>자율 참여이며 외부인도 신청할 수 있습니다.</p><h2>참여 방법 " + tmpTag() + "</h2><p>일요일 오전, 본관 안내실에 오셔서 참여하고 싶다고 말씀해 주세요. 편한 옷과 운동화면 충분합니다.</p><h2>지난 활동 " + tmpTag() + "</h2>" + yGallery(), "service") };
   };
   views.yEducation = function () {
     return { site: "yeonseong", html: yPage("교육",
       '<table class="y-table"><thead><tr><th>과정</th><th>일정</th><th>담당</th></tr></thead><tbody><tr><td>정기 교리 교육</td><td>매월 첫째 토요일 10:30–11:30</td><td>[값: 미정]</td></tr><tr><td>신규 신도 교육</td><td>가입 후 별도 안내</td><td>[값: 미정]</td></tr></tbody></table>', "education") };
   };
   views.yDawn = function () {
-    return { site: "yeonseong", html: yPage("여명의식", "<p>매주 토요일 해 질 무렵, 60분. 신도를 위한 시간입니다.</p><p>인도자님이 이끌고 원로님이 돕습니다. 차를 준비하며, 드시는 것은 자유입니다.</p>" + pending(), "dawn") };
+    return { site: "yeonseong", html: yPage("여명의식", "<p>매주 토요일 해 질 무렵, 60분. 신도를 위한 시간입니다.</p><p>인도자님이 이끌고 원로님이 돕습니다. 차를 준비하며, 드시는 것은 자유입니다.</p><h2>시작 시각</h2><p>계절에 따라 달라집니다. <a href=\"#/yeonseong/notice/1\">이번 달 시작 시각 보기</a></p>", "dawn") };
   };
   views.yConfession = function () {
     return { site: "yeonseong", html: yPage("연화고백",
@@ -323,17 +356,17 @@
   /* 신도 전용 */
   function memberGuard(fn) { return function (a, b) { if (ss("saimun.member") !== "1") return views.yLogin(); return fn(a, b); }; }
   views.yLogin = function () {
-    return { site: "yeonseong", html: yShell('<main class="y-main"><h1>신도 전용</h1><form class="y-box" id="member-login" novalidate><div class="field"><label for="ml-id">신도 ID</label><input id="ml-id" placeholder="lotus + 번호" autocomplete="off" aria-describedby="ml-msg"></div><div class="field"><label for="ml-pw">비밀번호</label><input id="ml-pw" type="password" autocomplete="off" aria-describedby="ml-msg"></div><button class="btn" type="submit">로그인</button> <span class="msg" id="ml-msg" role="status"></span><p style="margin-top:.6rem;font-size:.85rem">' + (C.member.password == null ? "ID 번호 자릿수·비밀번호 " + TBD : "") + "</p></form></main>", "member") };
+    return { site: "yeonseong", html: yShell('<main class="y-in y-main"><h1>신도 전용</h1><form class="y-box" id="member-login" novalidate><div class="field"><label for="ml-id">신도 ID</label><input id="ml-id" placeholder="lotus + 번호" autocomplete="off" aria-describedby="ml-msg"></div><div class="field"><label for="ml-pw">비밀번호</label><input id="ml-pw" type="password" autocomplete="off" aria-describedby="ml-msg"></div><button class="btn" type="submit">로그인</button> <span class="msg" id="ml-msg" role="status"></span><p style="margin-top:.6rem;font-size:.85rem">' + (C.member.password == null ? "ID 번호 자릿수·비밀번호 " + TBD : "") + "</p></form></main>", "member") };
   };
   views.yMember = memberGuard(function () {
     var items = [["roster", "신도명부 · 탈퇴 기록"], ["confession", "연화고백 신청 · 일정 안내"], ["messages", "문재성 관련 메시지"], ["recording", "녹음 재생"], ["recontact", "재연락 기록"]];
-    return { site: "yeonseong", html: yShell('<main class="y-main"><h1>신도 전용</h1><div class="y-tiles">' + items.map(function (i) { return '<a class="y-tile" href="#/yeonseong/member/' + i[0] + '"><b>' + i[1] + "</b></a>"; }).join("") +
+    return { site: "yeonseong", html: yShell('<main class="y-in y-main"><h1>신도 전용</h1><div class="y-tiles">' + items.map(function (i) { return '<a class="y-tile" href="#/yeonseong/member/' + i[0] + '"><b>' + i[1] + "</b>" + seenMark(seenKeys().indexOf(i[0]) >= 0) + "</a>"; }).join("") +
       '</div><h2>후반 보관함</h2><a class="y-tile" href="#/yeonseong/vault"><b>보관함 열기</b><span>인증 코드와 확인한 자료가 필요합니다.</span></a></main>', "member") };
   });
   function mPage(key, title, body) {
     return memberGuard(function () {
       markSeen(key); if (MEMBER_KEYS.every(function (k) { return seenKeys().indexOf(k) >= 0; })) reach("records");
-      return { site: "yeonseong", html: yShell('<main class="y-main"><p><a class="y-back" href="#/yeonseong/member">← 신도 전용</a></p><h1>' + title + "</h1>" + body + "</main>", "member") };
+      return { site: "yeonseong", html: yShell('<main class="y-in y-main"><p><a class="y-back" href="#/yeonseong/member">← 신도 전용</a></p><h1>' + title + "</h1>" + body + "</main>", "member") };
     });
   }
   views.mRoster = mPage("roster", "신도명부 · 탈퇴 기록",
@@ -392,12 +425,14 @@
         '<div class="field"><label for="vc">인증 코드</label><input id="vc" autocomplete="off" aria-describedby="vc-msg"></div><button class="btn" type="submit">열기</button> <span class="msg" id="vc-msg" role="status"></span>' +
         '<p style="margin-top:.6rem;font-size:.85rem">인증 코드 ' + TBD + "</p></form>";
     } else {
-      body = '<div class="y-tiles"><a class="y-tile" href="#/yeonseong/vault/journal"><b>기도일지</b><span>본인 계정 전용</span></a><a class="y-tile" href="#/yeonseong/vault/siblings"><b>2008년 메시지</b><span>해당 계정 전용</span></a><a class="y-tile" href="#/yeonseong/vault/aftermath"><b>2013년 메시지</b><span>수신자별 계정</span></a><a class="y-tile" href="#/yeonseong/vault/records"><b>관련 기록</b><span>일지와 함께 남은 기록</span></a><a class="y-tile" href="#/yeonseong/vault/photos"><b>증거물 사진</b><span>현장과 물건의 사진</span></a></div>';
+      body = '<div class="y-tiles">' + [["journal", "기도일지", "본인 계정 전용", ["journal"]], ["siblings", "2008년 메시지", "해당 계정 전용", ["siblings"]], ["aftermath", "2013년 메시지", "수신자별 계정", ["after-mijeong", "after-jaeseong"]], ["records", "관련 기록", "일지와 함께 남은 기록", ["records"]], ["photos", "증거물 사진", "현장과 물건의 사진", ["photos"]]].map(function (x) {
+        return '<a class="y-tile" href="#/yeonseong/vault/' + x[0] + '"><b>' + x[1] + "</b><span>" + x[2] + "</span>" + seenMark(x[3].every(function (k) { return s.indexOf("vault:" + k) >= 0; })) + "</a>";
+      }).join("") + "</div>";
     }
-    return { site: "yeonseong", html: yShell('<main class="y-main"><p><a class="y-back" href="#/yeonseong/member">← 신도 전용</a></p><h1>후반 보관함</h1>' + body + "</main>", "member") };
+    return { site: "yeonseong", html: yShell('<main class="y-in y-main"><p><a class="y-back" href="#/yeonseong/member">← 신도 전용</a></p><h1>후반 보관함</h1>' + body + "</main>", "member") };
   });
   function vaultGuard(fn) { return memberGuard(function (a) { if (ls("saimun.vault") !== "1") return views.yVault(); return fn(a); }); }
-  function vWrap(title, body) { return { site: "yeonseong", html: yShell('<main class="y-main"><p><a class="y-back" href="#/yeonseong/vault">← 후반 보관함</a></p><h1>' + title + "</h1>" + body + "</main>", "member") }; }
+  function vWrap(title, body) { return { site: "yeonseong", html: yShell('<main class="y-in y-main"><p><a class="y-back" href="#/yeonseong/vault">← 후반 보관함</a></p><h1>' + title + "</h1>" + body + "</main>", "member") }; }
   function gated(id, title, note, body) {
     var ok = ss("saimun.auth." + id) === "1";
     if (ok) seeVault(id);
@@ -455,7 +490,7 @@
   };
 
   /* ---------- 데스크탑과 브라우저 ---------- */
-  var B = { open: false, min: false, pos: null, stack: [], path: "#/portal/home" };
+  var B = { open: false, min: false, stack: [], path: "#/portal/home" };
   function clockText() { var d = new Date(); function z(n) { return n < 10 ? "0" + n : n; } return z(d.getHours()) + ":" + z(d.getMinutes()); }
   /* 주소가 정해지기 전에는 중립 표시만 보인다 */
   function addrOf() { return "주소 미정"; }
@@ -481,10 +516,10 @@
   function deskTitle() { retitle({ site: "desktop", title: "데스크탑" }, stage); }
   function bwHtml() {
     var v = B.view = resolve(B.path);
-    return '<section class="bw bw-open" role="dialog" aria-label="브라우저 창" aria-modal="false"><div class="bw-bar"><span class="bw-title">브라우저</span><span class="bw-ctl"><button class="bw-m" type="button" data-bw-min aria-label="브라우저 최소화">&#8211;</button><button class="bw-x" type="button" data-bw-close aria-label="브라우저 닫기">×</button></span></div>' +
+    return '<section class="bw win bw-open" data-win="browser" role="dialog" aria-label="브라우저 창" aria-modal="false"><div class="bw-bar" data-win-bar><span class="bw-title">브라우저</span><span class="bw-ctl"><button class="bw-m" type="button" data-bw-min aria-label="브라우저 최소화">&#8211;</button><button class="bw-m bw-max" type="button" data-win-max aria-label="최대화" aria-pressed="false"><i aria-hidden="true"></i></button><button class="bw-x" type="button" data-bw-close aria-label="브라우저 닫기">×</button></span></div>' +
       '<div class="bw-tool"><button class="bw-back" type="button" data-bw-back aria-label="뒤로 가기"' + (B.stack.length ? "" : " disabled") + '>←</button>' +
       '<div class="bw-addr" role="textbox" aria-readonly="true" aria-label="주소">' + esc(addrOf(B.path)) + '</div></div>' +
-      '<div class="bw-view" data-site="' + v.site + '"><div class="bw-page ' + (v.cls || "") + '">' + v.html + "</div></div></section>";
+      '<div class="bw-view" data-site="' + v.site + '"><div class="bw-page ' + (v.cls || "") + '">' + v.html + "</div></div>" + WIN.handles + "</section>";
   }
   function bwRender(focus) {
     var slot = stage.querySelector(".bw-slot");
@@ -494,8 +529,11 @@
     slot.innerHTML = bwHtml();
     var bw = slot.querySelector(".bw");
     if (old) bw.classList.remove("bw-open");
-    applyPos(bw);
+    WIN.place(bw);
     bw.hidden = B.min;
+    /* 좁은 화면에서 옆으로 미는 메뉴는 지금 메뉴가 보이게 맞춘다 */
+    var yn = bw.querySelector(".y-nav"), on = yn && yn.querySelector("[aria-current]");
+    if (on) yn.scrollLeft = on.offsetLeft - (yn.clientWidth - on.offsetWidth) / 2;
     if (B.min) deskTitle(); else retitle(B.view, bw);
     var t = stage.querySelector(".tb-task"); if (t) { t.hidden = false; t.setAttribute("aria-pressed", B.min ? "false" : "true"); }
     if (focus && !B.min) { var pg = bw.querySelector(".bw-page"); pg.setAttribute("tabindex", "-1"); pg.focus({ preventScroll: true }); }
@@ -506,20 +544,6 @@
     B.path = path; B.open = true; bwRender(true);
   }
   function bwOpen() { if (!B.open) { B.stack = []; B.path = "#/portal/home"; } B.open = true; B.min = false; bwRender(true); }
-  /* 창 위치: 제목줄이 항상 데스크탑 안에 남도록 제한 */
-  function clampPos(p, slot) {
-    var sw = slot.clientWidth, sh = slot.clientHeight, keep = 96;
-    p.w = Math.min(p.w, sw); p.h = Math.min(p.h, sh);
-    p.x = Math.max(keep - p.w, Math.min(p.x, sw - keep));
-    p.y = Math.max(0, Math.min(p.y, sh - 36));
-    return p;
-  }
-  function applyPos(bw) {
-    var slot = bw.parentNode;
-    if (!B.pos || !slot) return;
-    var p = clampPos(B.pos, slot);
-    bw.style.left = p.x + "px"; bw.style.top = p.y + "px"; bw.style.width = p.w + "px"; bw.style.height = p.h + "px"; bw.style.right = "auto"; bw.style.bottom = "auto";
-  }
   function bwMin(on) {
     B.min = on;
     var bw = stage.querySelector(".bw"); if (bw) bw.hidden = on;
@@ -527,35 +551,8 @@
     var t = stage.querySelector(".tb-task"); if (t) t.setAttribute("aria-pressed", on ? "false" : "true");
     if (on) { if (t) t.focus(); } else if (bw) { var pg = bw.querySelector(".bw-page"); if (pg) pg.focus({ preventScroll: true }); }
   }
-  var drag = null;
-  document.addEventListener("pointerdown", function (e) {
-    var bar = e.target.closest && e.target.closest(".bw-bar");
-    if (!bar || e.target.closest("button") || (e.button != null && e.button > 0)) return;
-    var bw = bar.closest(".bw"), slot = bw.parentNode;
-    if (window.matchMedia("(max-width:760px)").matches) return;
-    var r = bw.getBoundingClientRect(), s = slot.getBoundingClientRect();
-    B.pos = { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height };
-    applyPos(bw);
-    drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, ox: B.pos.x, oy: B.pos.y, bw: bw, slot: slot };
-    try { bar.setPointerCapture(e.pointerId); } catch (err) {}
-    bar.classList.add("dragging");
-    e.preventDefault();
-  });
-  document.addEventListener("pointermove", function (e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    B.pos.x = drag.ox + e.clientX - drag.sx; B.pos.y = drag.oy + e.clientY - drag.sy;
-    applyPos(drag.bw);
-  });
-  function endDrag(e) {
-    if (!drag || e.pointerId !== drag.id) return;
-    var b = drag.bw.querySelector(".bw-bar"); if (b) b.classList.remove("dragging");
-    drag = null;
-  }
-  document.addEventListener("pointerup", endDrag);
-  document.addEventListener("pointercancel", endDrag);
-  window.addEventListener("resize", function () { var bw = stage.querySelector(".bw"); if (bw) applyPos(bw); });
   function bwClose() {
-    var slot = stage.querySelector(".bw-slot"); B.open = false; B.min = false; deskTitle();
+    var slot = stage.querySelector(".bw-slot"); B.open = false; B.min = false; WIN.reset("browser"); deskTitle();
     var finish = function () { if (slot) slot.innerHTML = ""; var t = stage.querySelector(".tb-task"); if (t) { t.hidden = true; } var ic = stage.querySelector("[data-open-browser]"); if (ic) ic.focus(); };
     var bw = slot && slot.querySelector(".bw");
     if (bw && !reduce.matches) { bw.classList.add("bw-closing"); setTimeout(finish, 160); } else finish();
@@ -589,7 +586,7 @@
     if (a === "yeonseong") {
       reach("home");
       var b = p[1] || "";
-      var map = { "": "yHome", about: "yAbout", people: "yPeople", service: "yService", education: "yEducation", dawn: "yDawn", confession: "yConfession", member: "yMember", vault: "yVault" };
+      var map = { "": "yHome", about: "yAbout", people: "yPeople", service: "yService", education: "yEducation", dawn: "yDawn", confession: "yConfession", member: "yMember", vault: "yVault", notice: "yNotice" };
       if (b === "member" && p[2]) {
         var mm = { roster: "mRoster", confession: "mConfession", messages: "mMessages", recording: "mRecording", recontact: "mRecontact" };
         return (views[mm[p[2]]] || views.yMember)();
@@ -598,7 +595,7 @@
         var vv = { journal: "vJournal", siblings: "vSiblings", aftermath: "vAftermath", records: "vRecords", photos: "vPhotos" };
         return (views[vv[p[2]]] || views.yVault)(p[3]);
       }
-      return (views[map[b]] || views.yHome)();
+      return (views[map[b]] || views.yHome)(p[2]);
     }
     return views.shelf();
   }
@@ -760,7 +757,10 @@
       if (hh.indexOf("#/") === 0) { e.preventDefault(); bwGo(hh); }
       return;
     }
-    if (t.hasAttribute("data-logout")) { ss("saimun.portal", "0"); nav(inB, "#/portal/home"); refresh(inB); return; }
+    if (t.hasAttribute("data-logout")) {
+      var mem = t.getAttribute("data-logout") === "member";
+      ss(mem ? "saimun.member" : "saimun.portal", "0"); nav(inB, mem ? "#/yeonseong" : "#/portal/home"); return;
+    }
   });
   function toggleFs() {
     if (document.fullscreenElement) { if (document.exitFullscreen) document.exitFullscreen(); }
@@ -799,7 +799,7 @@
       if (q) nav(inB, "#/portal/search/" + encodeURIComponent(q));
     } else if (f.id === "member-login") {
       if (blank(f, m, [["#ml-id", "신도 ID를 입력하세요."], ["#ml-pw", "비밀번호를 입력하세요."]])) return;
-      if (check(C.member.password, f.querySelector("#ml-pw").value)) { ss("saimun.member", "1"); reach("member"); nav(inB, "#/yeonseong/member"); }
+      if (check(C.member.password, f.querySelector("#ml-pw").value)) { ss("saimun.member", "1"); ss("saimun.member.id", f.querySelector("#ml-id").value.trim()); reach("member"); nav(inB, "#/yeonseong/member"); }
       else wrong(m, f.querySelector("#ml-pw"), C.member.password == null ? "비밀번호 값이 정해지지 않았습니다." : "계정 정보가 맞지 않습니다.");
     } else if (f.id === "vault-gate") {
       if (!materialsOk()) { m.textContent = "아직 확인하지 못한 자료가 있습니다."; return; }
@@ -821,7 +821,7 @@
   function tipList(tips) { return "<ol>" + tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>"; }
   function hintHtml() {
     var p = progress(), cur = X.hints[p.now], o = opened(), out;
-    out = '<div class="help-in"><div class="hint-top"><h2 id="help-title"><span aria-hidden="true">💡</span> 힌트</h2><span class="hint-num">진행도 ' + p.now + " / " + p.total + "</span></div>" +
+    out = '<div class="help-in"><div class="hint-top" data-win-bar><h2 id="help-title"><span aria-hidden="true">💡</span> 힌트</h2><span class="hint-num">진행도 ' + p.now + " / " + p.total + "</span></div>" +
       '<div class="hint-bar" role="progressbar" aria-label="진행도" aria-valuemin="0" aria-valuemax="' + p.total + '" aria-valuenow="' + p.now + '">' +
       X.hints.map(function (h, i) { return '<i class="' + (i < p.now ? "on" : i === p.now ? "now" : "") + '"></i>'; }).join("") + "</div>";
     if (cur) {
@@ -836,9 +836,9 @@
     }).join("") + "</section>";
     var left = p.total - p.now - 1;
     if (left > 0) out += '<p class="hint-left"><span aria-hidden="true">🔒</span> 남은 ' + left + "단계는 진행하면 열립니다.</p>";
-    return out + '<p class="hint-end"><button type="button" class="btn" data-close>닫기</button></p></div>';
+    return out + '<p class="hint-end"><button type="button" class="btn" data-close>닫기</button></p></div>' + WIN.handles;
   }
-  function openHelp() { helpDlg.innerHTML = hintHtml(); helpDlg.showModal(); }
+  function openHelp() { WIN.reset("help"); helpDlg.innerHTML = hintHtml(); helpDlg.showModal(); WIN.place(helpDlg); }
   helpDlg.addEventListener("click", function (e) {
     if (e.target === helpDlg || e.target.closest("[data-close]")) { helpDlg.close(); return; }
     if (!e.target.closest("[data-more]")) return;
