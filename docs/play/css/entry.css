@@ -1,87 +1,117 @@
-/* 표지 · 책장 · 사건책. 세 화면이 같은 로고(문), 같은 빛줄기, 같은 색을 쓴다. */
-[data-site="saimun"]{--bg:#15100d;--cream:#f6e7cb;--gold:#c9a06a;--wine:#64212a;--paper:#f2e8d8;--ink:#33201b;
-  --serif:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif;background:var(--bg);color:var(--cream);min-height:100vh}
+/* 표지 · 책장 · 사건책. Figma 시안(1280×816) 좌표를 화면 크기에 맞춰 늘려 쓴다.
+   --W 는 배경을 화면 가득 채웠을 때의 그림 너비. 글자·책·문은 모두 이 값 기준이라 서로 어긋나지 않는다. */
+[data-site="saimun"]{--bg:#15100d;--cream:#fdeccd;--gold:#c9a06a;--wine:#70322d;--paper:#fff8ec;--ink:#331d15;--brown:#42271a;
+  --serif:"Gowun Batang","Nanum Myeongjo","AppleMyungjo",serif;--sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --W:max(100vw,156.863vh);background:var(--bg);color:var(--cream);font-family:var(--sans);min-height:100vh}
+@supports (height:100dvh){[data-site="saimun"]{--W:max(100vw,156.863dvh)}}
 body:has([data-site="saimun"]){background:#15100d}
+@media (min-height:30rem){html:has(.cover),html:has(.shelf){overflow:hidden}}
 [data-site="saimun"] :focus-visible{outline:2px solid #ffd79a;outline-offset:3px}
-.e-brand{display:inline-flex;align-items:center;gap:.7rem;min-height:44px;text-decoration:none;color:var(--cream);font-family:var(--serif);font-size:1.5rem;font-weight:500}
-.e-brand svg{width:1.15rem;height:1.95rem;fill:#d9a866}
-.e-brand small{font-family:system-ui,sans-serif;font-size:.75rem;letter-spacing:.2em;color:#d9a866}
-.e-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:min(72rem,90vw);margin:0 auto;padding:.9rem 0;border-bottom:1px solid #43351f}
-.e-ctl{display:flex;align-items:center;gap:.5rem}
-.e-link{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:0 .7rem;border:0;background:none;color:var(--cream);font-size:.9375rem;text-decoration:none}
-.e-link:hover{color:#ffd79a}
-/* 소리 버튼: 원과 막대를 같은 격자 중앙에 놓아 어긋나지 않게 한다 */
-.snd{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;padding:0;border:0;background:none;color:var(--cream);font-size:.8125rem}
-.snd-ring{position:relative;display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(246,231,203,.45);border-radius:50%;transition:background .2s,border-color .2s}
-.snd:hover .snd-ring{border-color:var(--cream)}
-.snd svg{display:block;width:22px;height:22px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.snd line{transform-box:fill-box;transform-origin:center;transform:scaleY(.6);opacity:.5}
-.snd .slash{stroke-width:1.8}
-.snd[aria-pressed="true"] .snd-ring{background:var(--cream);border-color:var(--cream);color:#3a1a0f}
+.e-brand{display:inline-flex;align-items:center;gap:.9rem;min-height:44px;text-decoration:none;color:inherit;font-family:var(--serif);font-size:1.45rem;letter-spacing:-.02em;white-space:nowrap}
+.e-brand svg{width:20px;height:28px;fill:currentColor}
+.e-brand small{font-family:"Inter",var(--sans);font-weight:500;font-size:.6875rem;letter-spacing:.16em}
+.e-top{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:0 clamp(1.1rem,4.45vw,5.5rem);height:76px;border-bottom:1px solid rgba(66,39,26,.32)}
+.e-ctl{display:flex;align-items:center;gap:1.5rem}
+.e-link{display:inline-flex;align-items:center;gap:.6rem;min-height:44px;padding:0;border:0;background:none;color:inherit;font-size:.875rem;text-decoration:none;white-space:nowrap}
+.e-link:hover{text-decoration:underline;text-underline-offset:.35em}
+.e-link svg{width:20px;height:20px}.e-link .back{transform:scaleX(-1)}
+/* 소리 버튼: 꺼짐은 흐린 막대와 사선, 켜짐은 움직이는 막대 */
+.snd{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0;border:0;background:none;color:inherit;font-size:.8125rem;white-space:nowrap}
+.snd-ring{display:grid;place-items:center;width:32px;height:44px}
+.snd svg{display:block;width:22px;height:22px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.snd line{transform-box:fill-box;transform-origin:center;transform:scaleY(.7);opacity:.6}
 .snd[aria-pressed="true"] .slash{display:none}
 .snd[aria-pressed="true"] line{opacity:1;animation:bars 1.1s ease-in-out infinite alternate}
 .snd line:nth-child(2n){animation-delay:-.5s!important}.snd line:nth-child(3n){animation-delay:-.8s!important}
+.snd-box{display:flex;align-items:center;gap:.5rem}
+.snd-vol{-webkit-appearance:none;appearance:none;width:84px;height:44px;margin:0;background:none;color:inherit;cursor:pointer}
+.snd-vol::-webkit-slider-runnable-track{height:2px;border-radius:1px;background:linear-gradient(90deg,currentColor var(--v),color-mix(in srgb,currentColor 35%,transparent) var(--v))}
+.snd-vol::-moz-range-track{height:2px;background:linear-gradient(90deg,currentColor var(--v),color-mix(in srgb,currentColor 35%,transparent) var(--v))}
+.snd-vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;border:0;border-radius:50%;background:currentColor}
+.snd-vol::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:currentColor}
+.snd[aria-pressed="false"]+.snd-vol{opacity:.6}.snd-vol:hover,.snd-vol:focus-visible{opacity:1!important}
 @keyframes bars{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
-/* 표지 */
-.cover{position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr auto;padding:clamp(1rem,3.5vw,2.6rem) clamp(1.1rem,4.5vw,3.6rem);overflow:hidden;isolation:isolate}
-.cover::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(0deg,rgba(21,10,6,.8),transparent 32%),linear-gradient(90deg,transparent 45%,rgba(60,22,8,.28)),url(../assets/cover-glass.webp) center/cover}
-.cover::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:#ffe3a6;box-shadow:0 0 14px 3px rgba(255,176,82,.75)}
+/* 표지: 유리문 두 짝. 글자 SAI 와 MUN 은 각 문짝에 붙어 있어 문과 함께 갈라진다 */
+.cover{--w:min(var(--W),124vw);position:relative;height:100vh;height:100dvh;min-height:26rem;display:flex;flex-direction:column;justify-content:space-between;padding:24px clamp(1.1rem,4.45vw,5.5rem) clamp(1.2rem,6vh,52px);overflow:hidden;isolation:isolate}
+.door{position:absolute;z-index:-1;top:0;bottom:0;width:50%;overflow:hidden;background:url(../assets/cover-glass.webp) no-repeat;background-size:var(--W) auto;will-change:transform}
+.door.l{left:0;background-position:calc(50vw - var(--W)/2) 25%}
+.door.r{right:0;background-position:calc(var(--W)/-2) 25%}
+.door img{position:absolute;top:calc(50% - var(--W)*.0301);width:calc(var(--w)*.71797);max-width:none;height:auto;transform:translateY(-50%)}
+.door.l img{left:calc(50vw - var(--w)*.35078)}
+.door.r img{left:calc(var(--w)*-.35078)}
 .cover-top{display:flex;justify-content:space-between;align-items:center}
-.cover-title{align-self:center;text-align:center;font-family:"Bodoni Moda","Didot","Bodoni 72",serif;font-weight:400;font-variation-settings:"opsz" 22;font-size:clamp(3.4rem,17vw,16rem);line-height:1;letter-spacing:-.01em;color:#fdeccd;text-shadow:0 2px 30px rgba(50,16,4,.5);white-space:nowrap}
-.cover-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem 2rem;padding-top:1.1rem;border-top:1px solid rgba(253,236,205,.55)}
-.cover-fs strong{display:block;font-size:1.0625rem;font-weight:600}
-.cover-fs span{display:block;font-size:.875rem;color:#f0d9b5}
-.cover-act{display:flex;align-items:center;gap:.6rem 1.2rem;flex-wrap:wrap;justify-content:flex-end}
-.cover-open{display:inline-flex;align-items:center;gap:1rem;min-height:48px;padding:0;border:0;background:none;color:#fdeccd;font-size:1.25rem;letter-spacing:.06em}
-.cover-open i{display:grid;place-items:center;width:48px;height:48px;border:1px solid #fdeccd;border-radius:50%;transition:background .2s,color .2s}
-.cover-open svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
-.cover-open:hover i{background:#fdeccd;color:#4a1a0c}
-.cover .e-link{text-decoration:underline;text-underline-offset:.3em;text-decoration-color:rgba(253,236,205,.5)}
-.cover.leaving{animation:dim .55s ease forwards}
-@keyframes dim{to{filter:brightness(.12)}}
-/* 책장 */
-.shelf{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto}
-.shelf h1{padding:clamp(1rem,3vh,2rem) 1rem .9rem;text-align:center;font-family:var(--serif);font-weight:500;font-size:clamp(1.05rem,1.9vw,1.5rem);letter-spacing:.02em}
-.shelf-scene{--h:min(64vh,39rem,104vw);position:relative;align-self:center;justify-self:center;width:min(78rem,96vw);height:var(--h)}
-.shelf-wall{position:absolute;inset:0;background:url(../assets/shelf-wall.webp) center/100% 100%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);pointer-events:none}
-.shelf-book{position:absolute;left:50%;bottom:7.4%;width:calc(var(--h)*.6);margin-left:calc(var(--h)*-.3);padding:0;border:0;background:none;color:inherit;text-align:left;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.2,.7,.2,1),filter .35s;filter:drop-shadow(-12px 6px 12px rgba(0,0,0,.55))}
-.shelf-book:hover,.shelf-book:focus-visible{transform:scale(1.045);filter:drop-shadow(-18px 8px 20px rgba(0,0,0,.7)) brightness(1.1)}
-.shelf-book.taking{transform:scale(1.14) translateY(-3%);opacity:0;transition:transform .5s ease,opacity .45s ease .1s}
-.e-foot{width:min(72rem,90vw);margin:0 auto;padding:.9rem 0;border-top:1px solid #43351f;text-align:center;font-size:.875rem;letter-spacing:.08em;color:var(--gold)}
-/* 책: 배경과 분리된 한 요소. 책장과 사건책 화면이 함께 쓴다 */
-.book{container-type:inline-size;display:block;position:relative;width:100%;aspect-ratio:281/398;background:linear-gradient(90deg,rgba(0,0,0,.4),rgba(255,190,170,.16) 2.2%,rgba(0,0,0,.28) 4.6%,rgba(0,0,0,.55) 5.6%,transparent 7.5%,transparent 94%,rgba(0,0,0,.25)),url(../assets/linen.webp) 0 0/120px;box-shadow:inset 0 2px 0 rgba(255,214,190,.2),inset 0 -3px 5px rgba(0,0,0,.45)}
-.book b{position:absolute;left:11.5%;top:8.5%;font-family:var(--serif);font-weight:500;font-size:12.4cqw;line-height:1.28;color:#efdfc3;letter-spacing:-.02em}
-.book img{position:absolute;left:8.2%;top:35.5%;width:88%;height:53.5%;object-fit:cover}
-.book em{position:absolute;right:5%;bottom:3.4%;font-family:var(--serif);font-style:normal;font-size:5.6cqw;color:#efdfc3}
+.cover h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cover-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem 2rem;padding-top:20px;border-top:1px solid rgba(253,236,205,.38)}
+.cover-fs strong{display:block;font-size:.9375rem;font-weight:500}
+.cover-fs span{display:block;font-size:.8125rem;color:#f5dfbb}
+.cover-act{display:flex;align-items:center;gap:.4rem 2rem;justify-content:flex-end}
+.cover-open{display:inline-flex;align-items:center;gap:1.1rem;min-height:44px;padding:0;border:0;background:none;color:inherit;font-size:1rem;font-weight:500;letter-spacing:.02em;white-space:nowrap}
+.cover-open i{display:grid;place-items:center;width:44px;height:44px;border:1px solid currentColor;border-radius:50%;transition:background .2s,color .2s}
+.cover-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4}
+.cover-open:hover i{background:var(--cream);color:#4a2412}
+/* 문 열림: 안내 글자가 먼저 사라지고, 빛줄기에서 좌우로 갈라지며 뒤의 책장이 드러난다 */
+.cover-top,.cover-foot{transition:opacity .22s ease}
+.cover.opening :is(.cover-top,.cover-foot){opacity:0;pointer-events:none}
+.cover.doors{position:fixed;inset:0;z-index:60;min-height:0;pointer-events:none}
+.door{transition:transform 1.15s cubic-bezier(.62,.02,.28,1)}
+.cover.doors .door{box-shadow:0 0 36px rgba(60,30,10,.45)}
+.cover.parted .door.l{transform:translateX(calc(-100% - 40px))}
+.cover.parted .door.r{transform:translateX(calc(100% + 40px))}
+/* 책장: 벽은 배경, 사건책은 따로 떨어진 요소 */
+.shelf{--dy:min(0px,50vh - 92px - var(--W)*.1914);--base:calc(50vh + var(--W)*.1914 + var(--dy));--bh:min(var(--W)*.3648,var(--base) - 158px,124vw);position:relative;height:100vh;min-height:30rem;overflow:hidden;color:var(--brown);background:#d8bd98 url(../assets/shelf-wall.webp) 50% calc(50% + var(--dy))/var(--W) auto no-repeat}
+@supports (height:100dvh){.shelf{--dy:min(0px,50dvh - 92px - var(--W)*.1914);--base:calc(50dvh + var(--W)*.1914 + var(--dy));height:100dvh}}
+.shelf::before{content:"";position:absolute;inset:0 0 auto;height:190px;background:linear-gradient(rgba(230,207,175,.85) 60%,rgba(230,207,175,0));-webkit-mask-image:linear-gradient(90deg,transparent 14%,#000 36%,#000 64%,transparent 86%);mask-image:linear-gradient(90deg,transparent 14%,#000 36%,#000 64%,transparent 86%)}
+.shelf>*{position:relative}.shelf>main{position:static}.shelf h1{position:relative;margin:0;padding:22px 1rem 0;text-align:center;font-family:var(--serif);font-weight:400;font-size:clamp(1.05rem,1.75vw,1.6rem);line-height:1.5;letter-spacing:.01em}
+.shelf-book{position:absolute;left:calc(50% - var(--W)*.0023);top:calc(var(--base) - var(--bh));width:calc(var(--bh)*.7195);margin-left:calc(var(--bh)*-.35975);padding:0;border:0;background:none;transform-origin:50% 91.57%;transition:transform .35s cubic-bezier(.2,.7,.2,1),filter .35s}
+.shelf-book img{display:block;width:100%;height:auto}
+.shelf-book:hover,.shelf-book:focus-visible{transform:scale(1.035);filter:drop-shadow(-10px 6px 14px rgba(50,22,8,.4))}
+.shelf-book:focus-visible{outline-color:var(--brown)}
+.shelf .e-foot{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:.75rem;letter-spacing:.1em;color:#f0dcbd}
 /* 사건책 펼침 */
-.opened{min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr}
-.spread{align-self:center;justify-self:center;margin:1.5rem 0;display:grid;grid-template-columns:43.5% 1fr;width:min(62.5rem,92vw,125vh);box-shadow:0 24px 70px rgba(0,0,0,.6);animation:unfold .7s cubic-bezier(.2,.7,.2,1) both}
-@keyframes unfold{from{opacity:0;transform:perspective(1600px) rotateY(-14deg) scale(.96)}to{opacity:1;transform:none}}
-.leaf-page{display:flex;flex-direction:column;justify-content:center;padding:2rem clamp(1.4rem,6%,4.2rem) 2rem clamp(1.4rem,9%,4.2rem);background:linear-gradient(90deg,#d8c4a8,var(--paper) 8%);color:var(--ink)}
-.leaf-page>svg{width:1.1rem;height:1.9rem;fill:#8a3b33;margin-bottom:1.5rem}
-.leaf-page h1{font-family:var(--serif);font-weight:600;font-size:clamp(1.35rem,2.7vw,2.15rem);line-height:1.35;margin:0 0 .8rem -.45em;letter-spacing:-.03em}
-.leaf-page label,.leaf-page .say{font-size:1rem;color:#5d463d}
-.code-box{display:flex;margin-top:1.5rem;border:1px solid #8d7263;background:#fbf4e8}
-.code-box:focus-within{border-color:var(--wine);box-shadow:0 0 0 2px var(--wine)}
+.opened{position:relative;min-height:100vh;min-height:100dvh;display:grid;grid-template-rows:auto 1fr;color:var(--brown);background:#dfc5a2 url(../assets/case-desk.webp) 50% 50%/cover no-repeat}
+.spread-wrap{position:relative;z-index:2;align-self:center;justify-self:center;width:min(70.8vw,115vh,72rem);padding:1.5rem 0 2rem}
+.spread{display:grid;grid-template-columns:43% 1fr;position:relative;transform-origin:0 0}
+.spread-sh{position:absolute;inset:0;box-shadow:0 16px 34px rgba(84,42,18,.38)}
+/* 표지 한 장. 펼친 상태가 0도이고, 180도면 오른쪽 면 위에 덮인다. 책갈피는 그림 아래쪽으로 늘어져 나온다 */
+.leaf-cover{position:relative;z-index:2;align-self:start;aspect-ratio:780/1094;transform-origin:100% 50%;transform-style:preserve-3d}
+.leaf-cover img{position:absolute;left:0;top:0;width:100%;height:auto;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.leaf-cover .out{transform:rotateY(180deg)}
+/* 모션이 도는 동안의 층 순서 */
+.opened.moving{height:100vh;overflow:hidden}
+.opened .shelf.behind{position:absolute;inset:0;z-index:1}
+.lift{position:fixed!important;min-height:0!important;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.lift.front{z-index:2;background:none}
+.moving .leaf-cover,.moving .spread,.lift .opened,.diving .desk,.lift .desk{will-change:transform}
+#stage.diving{z-index:1;overflow:hidden}
+[data-site="saimun"]>#stage.diving{position:relative}
+.leaf-page{display:flex;flex-direction:column;justify-content:center;padding:1.5rem 11.8% 1.5rem 11.6%;background:linear-gradient(90deg,#d9c7af,#f3e8d7 2.500%,#fdf4e8 9%,var(--paper) 40%,var(--paper) 96%,#f8e6cb 99%,#f4ddb9);color:var(--ink)}
+.leaf-page .no{display:flex;align-items:center;gap:.8rem;margin-bottom:1.6rem;font-family:"Inter",var(--sans);font-weight:500;font-size:.6875rem;letter-spacing:.2em;color:#7c4231}
+.leaf-page .no::before{content:"";width:21px;height:1px;background:#b78a78}
+.leaf-page h1{font-family:var(--serif);font-weight:400;font-size:clamp(1.3rem,2.35vw,2.1rem);line-height:1.35;margin:0 0 1rem -.45em;letter-spacing:-.04em;white-space:nowrap}
+.leaf-page label,.leaf-page .say{font-size:.875rem;color:#6b4a3b}
+.code-box{display:flex;margin-top:1.9rem;border:1px solid #7d5140;background:#fffaf0}
+.code-box:focus-within{border-color:var(--wine);box-shadow:0 0 0 1px var(--wine)}
 .code-box.bad{border-color:#9c1f2c}
-.code-box input{flex:1;min-width:0;height:52px;padding:0 .9rem;border:0;background:none;color:var(--ink);font-size:1rem;outline:none!important}
-.code-box input::placeholder{color:#75604f;opacity:1}
-.eye{width:52px;height:52px;border:0;background:none;color:#5d463d;display:grid;place-items:center}
-.eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5}
+.code-box input{flex:1;min-width:0;height:48px;padding:0 1.1rem;border:0;background:none;color:var(--ink);font:400 .9375rem var(--sans);outline:none!important}
+.code-box input::placeholder{color:#7b6555;opacity:1}
+.eye{width:48px;height:48px;border:0;background:none;color:#6b4436;display:grid;place-items:center}
+.eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.4}
 .eye[aria-pressed="false"] .off{display:none}
 /* 오류 문구 자리를 미리 잡아 두어 떠도 화면이 밀리지 않는다 */
-.code-msg{height:2.1rem;display:flex;align-items:center;font-size:.875rem;line-height:1.2;color:#8f1a27}
-.go-btn{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;padding:0 1rem;border:0;background:var(--wine);color:#fff6e8;font-size:1rem;font-weight:600;letter-spacing:.04em}
-.go-btn:hover{background:#7b2c37}
-.leaf-page :focus-visible{outline-color:var(--wine)}
-.fs-line{margin-top:1rem;font-size:.875rem;color:#5d463d}
+.code-msg{height:1.9rem;display:flex;align-items:center;font-size:.8125rem;line-height:1.2;color:#8f1a27}
+.go-btn{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:49px;padding:0 1.1rem;border:0;background:var(--wine);color:#fff6e8;font-size:.9375rem;font-weight:500}
+.go-btn:hover{background:#843d36}
+.opened :focus-visible{outline-color:var(--wine)}
+.fs-line{margin-top:.9rem;text-align:right;font-size:.8125rem;color:#68412f}
+/* 세로 화면에서는 오른쪽 문짝의 그림을 당겨 사람 실루엣이 보이게 한다 */
+@media (max-aspect-ratio:1/1){.door.r{background-position:calc(var(--W)*-.735) 25%;border-left:2px solid #ffe9b8}}
 @media (max-width:700px){
   .cover-foot{flex-direction:column;align-items:stretch}.cover-act{justify-content:space-between}
-  .snd-label{display:none}
-  .cover::after{bottom:12rem;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
-  .spread{grid-template-columns:1fr;width:min(26rem,92vw)}.spread>.book{display:none}
-  .leaf-page{min-height:26rem;background:var(--paper)}
-  .e-top .e-brand small{display:none}
+  .cover .snd-label,.opened .snd-label,.shelf .snd-label{display:none}
+  .e-top{height:64px}.e-top .e-brand small{display:none}.e-ctl{gap:.7rem}.snd-box{gap:.1rem}.snd-vol{width:56px}
+  .spread-wrap{width:min(26rem,92vw)}.spread{grid-template-columns:1fr}.leaf-cover{display:none}
+  .moving .leaf-cover{display:block;position:absolute;left:0;top:0;width:100%;transform-origin:0 50%}.leaf-cover .in{display:none}.leaf-cover .out{transform:none;-webkit-backface-visibility:visible;backface-visibility:visible}
+  .leaf-page{aspect-ratio:780/1094;background:var(--paper)}
 }
-@media (max-height:560px) and (min-width:701px){.leaf-page{padding-block:1rem}.leaf-page>svg{display:none}}
+@media (max-height:560px) and (min-width:701px){.leaf-page{padding-block:.6rem}.leaf-page .no{display:none}.code-box{margin-top:.8rem}}
 @media (prefers-reduced-motion:reduce){.snd[aria-pressed="true"] line{transform:scaleY(.8)}}

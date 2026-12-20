@@ -58,16 +58,23 @@
   var views = {};
 
   /* ---------- 표지 · 책장 · 사건책 ---------- */
-  var MARK = '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M3 30V7.2L12 4.6V7L5.2 9V30Z"/><path d="M12 3.8L21 1V31L12 28.2V25.8L18.2 27.6V4.3L12 6.2Z"/></svg>';
+  var MARK = '<svg viewBox="0 0 20 28" aria-hidden="true"><path d="M.5 7L8.5.5V21L.5 27ZM12.5 10L19.5 3V21L12.5 27.5Z"/></svg>';
   var ARROW = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 10h15M12 5l5 5-5 5"/></svg>';
+  var BACK = ARROW.replace("<svg ", '<svg class="back" ');
   function eBrand() { return '<a class="e-brand" href="#/shelf">' + MARK + "<span>사이문</span><small>SAIMUN</small></a>"; }
   function sndBtn() {
-    var on = Sound.on();
-    return '<button class="snd" type="button" data-sound aria-pressed="' + on + '" aria-label="배경 소리"><span class="snd-label" aria-hidden="true">소리 ' + (on ? "켜짐" : "꺼짐") + '</span>' +
-      '<span class="snd-ring" aria-hidden="true"><svg viewBox="0 0 22 22"><line x1="3" y1="7" x2="3" y2="15"/><line x1="7" y1="4" x2="7" y2="18"/><line x1="11" y1="2" x2="11" y2="20"/><line x1="15" y1="4" x2="15" y2="18"/><line x1="19" y1="7" x2="19" y2="15"/><path class="slash" d="M3 19L19 3"/></svg></span></button>';
+    var on = Sound.on(), pos = Math.round(Sound.level() * 100);
+    return '<div class="snd-box"><button class="snd" type="button" data-sound aria-pressed="' + on + '" aria-label="배경음악"><span class="snd-label" aria-hidden="true">소리 ' + (on ? "켜짐" : "꺼짐") + '</span>' +
+      '<span class="snd-ring" aria-hidden="true"><svg viewBox="0 0 22 22"><line x1="3" y1="7" x2="3" y2="15"/><line x1="7" y1="4" x2="7" y2="18"/><line x1="11" y1="2" x2="11" y2="20"/><line x1="15" y1="4" x2="15" y2="18"/><line x1="19" y1="7" x2="19" y2="15"/><path class="slash" d="M3 19L19 3"/></svg></span></button>' +
+      '<input class="snd-vol" type="range" min="0" max="100" step="1" value="' + pos + '" data-vol aria-label="배경음악 크기" style="--v:' + pos + '%"></div>';
   }
-  function book() {
-    return '<span class="book"><b>연성회 기자<br>실종사건</b><img src="assets/case-01-photo.webp" alt="" width="756" height="654"><em>01</em></span>';
+  function showSound() {
+    var on = Sound.on(), pos = Math.round(Sound.level() * 100);
+    app.querySelectorAll(".snd-box").forEach(function (b) {
+      b.querySelector(".snd").setAttribute("aria-pressed", String(on));
+      b.querySelector(".snd-label").textContent = "소리 " + (on ? "켜짐" : "꺼짐");
+      var v = b.querySelector(".snd-vol"); if (Number(v.value) !== pos) v.value = pos; v.style.setProperty("--v", pos + "%");
+    });
   }
   /* 마지막 방문 시각. 1시간 안에 다시 오면 표지를 건너뛴다 */
   function visited() { ls("saimun.visit", String(Date.now())); }
@@ -76,25 +83,55 @@
     return gap >= 0 && gap < C.caseBook.coverSkipMinutes * 60000;
   }
   function fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-  function enterFs() {
+  /* denied: 브라우저가 전체 화면을 허락하지 않았을 때 부른다 */
+  function enterFs(denied) {
+    denied = denied || function () {};
     var el = document.documentElement, fn = el.requestFullscreen || el.webkitRequestFullscreen;
     if (!fn || fsOn()) return;
-    try { var r = fn.call(el); if (r && r.catch) r.catch(function () {}); } catch (err) {}
+    try { var r = fn.call(el); if (r && r.catch) r.catch(denied); } catch (err) { denied(); }
   }
 
+  function preload() { ["cover-glass", "wordmark", "shelf-wall", "case-01-book", "case-01-cover", "case-desk"].forEach(function (n) { new Image().src = "assets/" + n + ".webp"; }); }
   views.cover = function () {
-    return { site: "saimun", html:
-      '<main class="cover"><div class="cover-top"><span class="e-brand">' + MARK + "<span>사이문</span></span>" + sndBtn() + "</div>" +
-      '<h1 class="cover-title">SAIMUN</h1>' +
+    preload();
+    var word = '<img src="assets/wordmark.webp" alt="" width="1838" height="406">';
+    return { site: "saimun", name: "cover", html:
+      '<main class="cover"><div class="door l" aria-hidden="true">' + word + '</div><div class="door r" aria-hidden="true">' + word + "</div>" +
+      '<div class="cover-top"><span class="e-brand">' + MARK + "<span>사이문</span></span>" + sndBtn() + "</div>" +
+      '<h1>SAIMUN</h1>' +
       '<div class="cover-foot"><p class="cover-fs"><strong>이 사건은 전체 화면으로 진행됩니다.</strong><span>사건을 열면 자동으로 바뀌고, Esc를 누르면 돌아옵니다.</span></p>' +
       '<div class="cover-act"><button class="e-link" type="button" data-cover="window">창 모드로 열기</button>' +
       '<button class="cover-open" type="button" data-cover="full">사건 열기<i><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15L15 3M6 3h9v9"/></svg></i></button></div></div></main>' };
   };
+  /* 전체 화면으로 바뀌는 동안은 모션이 가려지므로, 다 바뀐 뒤에(거부되면 바로) next를 부른다 */
+  var waiting = false;
+  function withFs(next) {
+    if (waiting) return;
+    if (ss("saimun.window") === "1" || fsOn() || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { next(); return; }
+    var ev = ["fullscreenchange", "webkitfullscreenchange"], timer, at = location.hash;
+    waiting = true;
+    function go() {
+      if (!waiting) return; waiting = false; clearTimeout(timer);
+      ev.forEach(function (n) { document.removeEventListener(n, settled); });
+      if (location.hash === at) next();
+    }
+    function settled() { setTimeout(go, 250); }
+    ev.forEach(function (n) { document.addEventListener(n, settled); });
+    timer = setTimeout(go, 1500);
+    enterFs(go);
+  }
+  function openDoors(win) {
+    if (waiting) return;
+    ss("saimun.window", win ? "1" : "0");
+    var cv = stage.querySelector(".cover"); if (cv) cv.classList.add("opening");
+    withFs(function () { location.hash = "#/shelf"; });
+  }
   views.shelf = function () {
-    return { site: "saimun", html:
-      '<div class="shelf"><header class="e-top">' + eBrand() + '<div class="e-ctl">' + sndBtn() + "</div></header>" +
-      "<h1>아직 풀리지 않은 사건의 기록을 엽니다.</h1>" +
-      '<main class="shelf-scene"><div class="shelf-wall"></div><button class="shelf-book" type="button" data-take aria-label="《연성회 기자 실종사건》 사건책 꺼내기">' + book() + "</button></main>" +
+    preload();
+    return { site: "saimun", name: "shelf", html:
+      '<div class="shelf"><header class="e-top">' + eBrand() + '<div class="e-ctl">' + sndBtn() + '<a class="e-link" href="#/cover">' + BACK + "시작 화면</a></div></header>" +
+      "<main><h1>아직 풀리지 않은 사건의 기록을 엽니다.</h1>" +
+      '<button class="shelf-book" type="button" data-take aria-label="《연성회 기자 실종사건》 사건책 꺼내기"><img src="assets/case-01-book.webp" alt="" width="672" height="1020"></button></main>' +
       '<footer class="e-foot">제작 | 사이문</footer></div>' };
   };
   views.caseYs = function () {
@@ -103,39 +140,66 @@
     var form = open
       ? '<p class="say">열어 둔 기록이 있습니다.</p><p class="code-msg"></p><button class="go-btn" type="button" data-enter-case><span>이어서 보기</span>' + ARROW + "</button>"
       : '<form id="case-code" novalidate><label for="cc">사건책의 암호를 입력하세요.</label><div class="code-box"><input id="cc" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="암호 입력" aria-describedby="cc-msg"><button class="eye" type="button" data-eye aria-label="암호 보기" aria-pressed="false">' + eye + '</button></div><p class="code-msg" id="cc-msg" role="alert"></p><button class="go-btn" type="submit"><span>기록 열기</span>' + ARROW + "</button></form>";
-    return { site: "saimun", html:
-      '<div class="opened"><header class="e-top">' + eBrand() + '<div class="e-ctl">' + sndBtn() + '<a class="e-link" href="#/shelf">← 책장으로</a></div></header>' +
-      '<main class="spread">' + book() + '<section class="leaf-page">' + MARK + "<h1>《연성회 기자 실종사건》</h1>" + form +
-      (ss("saimun.window") === "1" || fsOn() ? "" : '<p class="fs-line">기록을 열면 전체 화면으로 바뀝니다.</p>') + "</section></main></div>" };
+    return { site: "saimun", name: "case", html:
+      '<div class="opened"><header class="e-top">' + eBrand() + '<div class="e-ctl">' + sndBtn() + '<a class="e-link" href="#/shelf">' + BACK + '책장으로</a></div></header>' +
+      '<main class="spread-wrap"><div class="spread"><i class="spread-sh"></i><div class="leaf-cover"><img class="in" src="assets/case-01-cover.webp" alt=""><img class="out" src="assets/case-01-cover.webp" alt=""></div><section class="leaf-page"><p class="no">CASE 01</p>' + "<h1>《연성회 기자 실종사건》</h1>" + form + "</section></div>" +
+      (ss("saimun.window") === "1" || fsOn() ? "" : '<p class="fs-line">기록을 열면 전체 화면으로 바뀝니다.</p>') + "</main></div>" };
   };
   function enterCase() {
     ss("saimun.case", "1");
-    if (ss("saimun.window") !== "1") enterFs();
-    location.hash = "#/desktop";
+    withFs(function () { location.hash = "#/desktop"; });
   }
 
-  /* 배경 소리: 파일 없이 낮은 방 소리를 만든다. 표지·책장·사건책에서만 난다 */
+  /* 테스트용 오르골 소리. 직접 만든 짧은 단조 멜로디를 한 바퀴 길이로 계산해 되풀이한다 */
+  function musicBox(rate) {
+    var step = .42, len = Math.round(48 * step * rate), out = new Float32Array(len);
+    /* [8분음표 위치, MIDI 음높이, 세기] */
+    var notes = [[0,76,1],[2,81,.8],[4,84,.9],[5,83,.7],[6,80,1],[8,83,.8],[10,76,.7],[12,77,1],[14,81,.8],[16,86,.9],[17,84,.7],[18,83,1],[21,80,.7],[22,76,.7],
+      [24,76,1],[26,81,.8],[28,84,.8],[29,88,.9],[30,87,1],[32,83,.8],[34,77,.7],[36,76,1],[38,80,.7],[39,83,.7],[40,86,.8],[41,84,.7],[42,81,1],
+      [0,57,.5],[6,64,.45],[12,62,.5],[18,64,.45],[24,57,.5],[30,59,.45],[36,64,.45],[42,57,.5],[44,64,.35]];
+    var partials = [[1, 1, 1.1], [2, .22, .6], [5.4, .1, .12]];   /* [배음, 크기, 울림 길이(초)] */
+    notes.forEach(function (n) {
+      var f = 440 * Math.pow(2, (n[1] - 69) / 12), at = Math.round(n[0] * step * rate), dur = Math.round(4 * rate);
+      partials.forEach(function (q) {
+        var w = 2 * Math.PI * f * q[0] / rate, d = Math.exp(-1 / (q[2] * rate)), e = n[2] * q[1];
+        if (f * q[0] > rate * .45) return;
+        for (var i = 0; i < dur && e > 1e-4; i++) { out[(at + i) % len] += Math.sin(w * i) * e * Math.min(1, i / (rate * .003)); e *= d; }
+      });
+    });
+    var peak = 0, i;
+    for (i = 0; i < len; i++) peak = Math.max(peak, Math.abs(out[i]));
+    for (i = 0; i < len; i++) out[i] /= peak;
+    return out;
+  }
+  /* 배경 소리. 표지·책장·사건책에서만 난다. config의 sound.src에 음악 파일을 넣으면 오르골 대신 그 파일을 쓴다 */
   var Sound = (function () {
-    var ctx, gain, want = false;
+    var ctx, gain, file, want = false, saved = parseFloat(ls("saimun.volume"));
+    var pos = saved >= 0 && saved <= 1 ? saved : C.sound.volume;
+    function vol() { return pos * pos * C.sound.maxVolume; }   /* 귀에 고르게 들리도록 제곱으로 키운다 */
     function build() {
       var A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
       ctx = new A(); gain = ctx.createGain(); gain.gain.value = 0; gain.connect(ctx.destination);
-      var buf = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate), d = buf.getChannelData(0), v = 0;
-      for (var i = 0; i < d.length; i++) { v = (v + (Math.random() * 2 - 1) * .02) / 1.02; d[i] = v * 3.5; }
-      for (var k = 0, m = 2000; k < m; k++) d[d.length - m + k] = d[d.length - m + k] * (1 - k / m) + d[k] * (k / m);
-      var n = ctx.createBufferSource(); n.buffer = buf; n.loop = true;
-      var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420; n.connect(lp); lp.connect(gain); n.start();
-      [55, 82.4, 110.3].forEach(function (f, i) { var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f; g.gain.value = .12 / (i + 1); o.connect(g); g.connect(gain); o.start(); });
+      var rate = 22050, data = musicBox(rate), buf = ctx.createBuffer(1, data.length, rate), n = ctx.createBufferSource();
+      buf.getChannelData(0).set(data); n.buffer = buf; n.loop = true; n.connect(gain); n.start();
       return true;
     }
     function apply() {
       var play = want && app.getAttribute("data-site") === "saimun";
+      if (C.sound.src) {
+        if (!file && play) { file = new Audio(C.sound.src); file.loop = true; }
+        if (file) file.volume = vol();
+        if (file) { if (play) file.play().catch(function () {}); else file.pause(); }
+        return;
+      }
       if (play && !ctx && !build()) return;
       if (!ctx) return;
       if (play && ctx.state === "suspended") ctx.resume();
-      gain.gain.setTargetAtTime(play ? .22 : 0, ctx.currentTime, .4);
+      gain.gain.setTargetAtTime(play ? vol() : 0, ctx.currentTime, .08);
     }
-    return { on: function () { return want; }, toggle: function () { want = !want; apply(); }, sync: apply };
+    return { on: function () { return want; }, sync: apply, level: function () { return pos; },
+      toggle: function () { want = !want; if (want && pos === 0) pos = C.sound.volume; apply(); },
+      /* 막대를 움직이면 바로 들리고, 0까지 내리면 꺼진다 */
+      set: function (p) { pos = p; want = p > 0; ls("saimun.volume", String(p)); apply(); } };
   })();
 
   views.portalLogin = function () {
@@ -345,7 +409,7 @@
       '<li><button class="d-icon" type="button" disabled><span class="d-glyph g-doc" aria-hidden="true"></span><span>문서</span></button></li>' +
       '<li><button class="d-icon" type="button" disabled><span class="d-glyph g-pic" aria-hidden="true"></span><span>사진</span></button></li>' +
       '<li><button class="d-icon" type="button" disabled><span class="d-glyph g-bin" aria-hidden="true"></span><span>휴지통</span></button></li></ul>';
-    return { site: "desktop", cls: "desk-enter", html:
+    return { site: "desktop", name: "desktop", cls: "desk-enter", html:
       '<div class="desk"><h1 class="sr-only">데스크탑</h1>' + icons +
       '<div class="bw-slot"></div>' +
       '<div class="taskbar"><div class="tb-left"><span class="tb-start">사이문</span><button class="tb-task" type="button" data-tb-browser aria-pressed="false" hidden>브라우저</button></div>' +
@@ -472,27 +536,116 @@
     return views.shelf();
   }
 
-  function paint(v) {
+  var cur = null, first = true;   /* cur: 지금 보이는 화면 이름 */
+  function paint(v, plain) {
+    cur = v.name || null;
     app.setAttribute("data-site", v.site);
-    stage.innerHTML = '<div class="' + (v.cls || "") + '">' + v.html + "</div>";
+    stage.innerHTML = '<div class="' + (plain ? "" : v.cls || "") + '">' + v.html + "</div>";
     document.title = (v.site === "yeonseong" ? "연성회 蓮聖會" : "사이문 SAIMUN");
     if (v.site === "desktop" && B.open) bwRender(false);
     if (!stage.querySelector(".cover")) visited();
     Sound.sync();
     stage.classList.remove("is-leaving");
     stage.classList.remove("is-entering"); void stage.offsetWidth;
-    if (!reduce.matches) stage.classList.add("is-entering");
+    if (!plain && !reduce.matches) stage.classList.add("is-entering");
     window.scrollTo(0, 0);
     stage.focus({ preventScroll: true });
   }
-  var first = true;
+
+  /* ---------- 화면 사이 모션 ----------
+     앞으로 갈 때와 되돌아갈 때가 같은 모션이고, 되돌아갈 때는 거꾸로 재생한다.
+     표지 ↔ 책장: 문이 열리고 닫힌다 · 책장 ↔ 사건책: 책이 나와 펼쳐지고, 덮여 꽂힌다 · 사건책 ↔ 데스크탑: 책장 속으로 다가가고 물러난다 */
+  var motion = null;   /* 진행 중인 모션을 끝 상태로 정리하는 함수 */
+  function endMotion() { var f = motion; motion = null; if (f) f(); }
+  function runMotion(ms, finish) { motion = finish; setTimeout(function () { if (motion === finish) endMotion(); }, ms); }
+  function play(list, ms, back, finish) {
+    var all = list.filter(function (a) { return a[0]; }).map(function (a) {
+      return a[0].animate(a[1], { duration: ms, easing: a[2] || "linear", direction: back ? "reverse" : "normal", fill: "both" });
+    });
+    runMotion(ms + 30, function () { finish(); all.forEach(function (a) { a.cancel(); }); });
+  }
+  function nodeOf(v) { var d = document.createElement("div"); d.innerHTML = v.html; return d.firstElementChild; }
+
+  function doors(v, back) {
+    var cv = back ? nodeOf(v) : stage.querySelector(".cover");
+    cv.classList.add("doors", "opening"); cv.setAttribute("aria-hidden", "true"); cv.inert = true;
+    if (back) cv.classList.add("parted");
+    app.appendChild(cv);
+    if (!back) paint(v, true);
+    void cv.offsetWidth;
+    setTimeout(function () { cv.classList.toggle("parted", !back); }, 40);
+    runMotion(1230, function () {
+      if (back) {
+        paint(v, true);
+        var now = stage.querySelector(".cover"); now.classList.add("opening"); void now.offsetWidth; now.classList.remove("opening");
+      }
+      cv.remove();
+    });
+  }
+
+  function turnBook(v, back) {
+    var old = back ? null : stage.querySelector(".shelf"), from = old && old.querySelector(".shelf-book img").getBoundingClientRect();
+    if (!back) paint(v, true);
+    var box = stage.querySelector(".opened"), shelf = old || nodeOf(v), q = function (s) { return box.querySelector(s); };
+    shelf.classList.add("behind"); shelf.inert = true; shelf.setAttribute("aria-hidden", "true");
+    window.scrollTo(0, 0);
+    box.classList.add("moving"); box.insertBefore(shelf, box.firstChild);
+    var img = shelf.querySelector(".shelf-book img"); if (!from) from = img.getBoundingClientRect();
+    img.style.visibility = "hidden";
+    var spread = q(".spread"), leaf = q(".leaf-cover"), page = q(".leaf-page"), s = spread.getBoundingClientRect(), small = getComputedStyle(leaf).position === "absolute";
+    var w = leaf.offsetWidth, hinge = small ? 0 : w, rest = s.width - hinge - w;   /* 덮인 책은 오른쪽 면 자리에 놓인다 */
+    var k = from.width * 660 / 672 / w, x = from.left + from.width * 6 / 672 - s.left - hinge * k, y = from.top + from.height * 6 / 1020 - s.top;
+    var mid = s.width / 2 - hinge - w / 2, out = "cubic-bezier(.45,0,.2,1)";
+    var list = [
+      [spread, [{ transform: "translate(" + x + "px," + y + "px) scale(" + k + ")", easing: out }, { transform: "translate(" + mid + "px,0) scale(1)", offset: .42, easing: out }, { transform: "none" }]],
+      [shelf, [{ opacity: 1 }, { opacity: 1, offset: .1 }, { opacity: 0, offset: .45 }, { opacity: 0 }]],
+      [page, [{ clipPath: "inset(0 " + rest + "px 0 0)" }, { clipPath: "inset(0 " + rest + "px 0 0)", offset: .5, easing: "ease-in-out" }, { clipPath: "inset(0 0 0 0)", offset: .94 }, { clipPath: "inset(0 0 0 0)" }]],
+      [q(".spread-sh"), [{ left: hinge + "px", right: rest + "px" }, { left: hinge + "px", right: rest + "px", offset: .6, easing: "ease-out" }, { left: 0, right: 0 }]],
+      [leaf, small
+        ? [{ transform: "perspective(1400px) rotateY(0deg)", opacity: 1 }, { transform: "perspective(1400px) rotateY(0deg)", opacity: 1, offset: .4, easing: "ease-in-out" }, { opacity: 1, offset: .85 }, { transform: "perspective(1400px) rotateY(-120deg)", opacity: 0 }]
+        : [{ transform: "perspective(2400px) rotateY(180deg)" }, { transform: "perspective(2400px) rotateY(180deg)", offset: .4, easing: "cubic-bezier(.5,0,.25,1)" }, { transform: "perspective(2400px) rotateY(0deg)" }]]
+    ];
+    [].concat([].slice.call(page.children), [q(".fs-line")]).forEach(function (el) {
+      list.push([el, [{ opacity: 0 }, { opacity: 0, offset: .52 }, { opacity: 1, offset: .9 }, { opacity: 1 }]]);
+    });
+    play(list, 1500, back, function () {
+      if (back) paint(v, true);
+      else { shelf.remove(); box.classList.remove("moving"); }
+    });
+  }
+
+  function dive(v, back) {
+    var layer = document.createElement("div");
+    layer.className = "lift" + (back ? " front" : ""); layer.setAttribute("data-site", app.getAttribute("data-site"));
+    layer.inert = true; layer.setAttribute("aria-hidden", "true");
+    var y = window.scrollY; layer.appendChild(stage.firstElementChild); if (y) layer.firstElementChild.style.marginTop = -y + "px";
+    app.insertBefore(layer, stage); paint(v, true); stage.classList.add("diving");
+    var book = (back ? stage : layer).querySelector(".opened"), desk = (back ? layer : stage).querySelector(".desk");
+    /* 오른쪽 면의 한가운데로 다가가면 그 자리에서 데스크탑이 화면 가득 커진다 */
+    var p = book.querySelector(".leaf-page").getBoundingClientRect(), o = book.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    var cx = p.left + p.width / 2, cy = p.top + p.height / 2, k = Math.max(W / p.width, H / p.height), dx = W / 2 - cx, dy = H / 2 - cy;
+    book.style.transformOrigin = (cx - o.left) + "px " + (cy - o.top) + "px";
+    var ease = "cubic-bezier(.55,0,.2,1)";
+    play([
+      [book, [{ transform: "none" }, { transform: "translate(" + dx + "px," + dy + "px) scale(" + k + ")" }], ease],
+      [desk, [{ transform: "translate(" + -dx + "px," + -dy + "px) scale(" + 1 / k + ")" }, { transform: "none" }], ease],
+      [desk, [{ opacity: 0 }, { opacity: 0, offset: .12 }, { opacity: 1, offset: .62 }, { opacity: 1 }]]
+    ], 1150, back, function () { book.style.transformOrigin = ""; layer.remove(); stage.classList.remove("diving"); });
+  }
+
+  var MOTION = { "cover>shelf": [doors], "shelf>cover": [doors, true], "shelf>case": [turnBook], "case>shelf": [turnBook, true], "case>desktop": [dive], "desktop>case": [dive, true] };
+  var pend = 0;
   function route() {
     var h = location.hash, v;
+    endMotion(); clearTimeout(pend);
     if (/^#\/(portal|yeonseong)/.test(h)) { B.path = h; B.stack = []; B.open = true; B.min = false; v = views.desktop(); }
     else v = resolve(h);
     if (first || reduce.matches) { first = false; paint(v); return; }
+    if (v.name && v.name === cur && cur !== "desktop") { stage.classList.remove("is-leaving"); return; }
+    var m = MOTION[cur + ">" + v.name];
+    if (m && Element.prototype.animate) { stage.classList.remove("is-leaving", "is-entering"); m[0](v, !!m[1]); return; }
     stage.classList.add("is-leaving");
-    setTimeout(function () { paint(v); }, 150);
+    pend = setTimeout(function () { paint(v); }, 150);
   }
   window.addEventListener("hashchange", route);
 
@@ -504,16 +657,12 @@
     var inB = inBrowser(t);
     if (t.hasAttribute("data-help")) { openHelp(); return; }
     if (t.hasAttribute("data-sound")) {
-      Sound.toggle(); var son = Sound.on();
-      t.setAttribute("aria-pressed", String(son)); t.querySelector(".snd-label").textContent = "소리 " + (son ? "켜짐" : "꺼짐"); return;
+      Sound.toggle(); showSound(); return;
     }
     if (t.hasAttribute("data-cover")) {
-      var win = t.getAttribute("data-cover") === "window";
-      ss("saimun.window", win ? "1" : "0"); if (!win) enterFs();
-      var cv = stage.querySelector(".cover"); if (cv) cv.classList.add("leaving");
-      setTimeout(function () { location.hash = "#/shelf"; }, reduce.matches ? 0 : 500); return;
+      openDoors(t.getAttribute("data-cover") === "window"); return;
     }
-    if (t.hasAttribute("data-take")) { t.classList.add("taking"); setTimeout(function () { location.hash = "#/case"; }, reduce.matches ? 0 : 420); return; }
+    if (t.hasAttribute("data-take")) { location.hash = "#/case"; return; }
     if (t.hasAttribute("data-enter-case")) { enterCase(); return; }
     if (t.hasAttribute("data-eye")) {
       var ci = document.getElementById("cc"), show = ci.type === "password";
@@ -539,6 +688,9 @@
     else if (document.documentElement.requestFullscreen) { try { var r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(function () {}); } catch (err) {} }
   }
   setInterval(function () { var c = stage.querySelector(".tb-clock"); if (c) c.textContent = clockText(); }, 20000);
+  document.addEventListener("input", function (e) {
+    if (e.target.hasAttribute("data-vol")) { Sound.set(Number(e.target.value) / 100); showSound(); }
+  });
   document.addEventListener("submit", function (e) {
     var f = e.target, m = msgOf(f), inB = inBrowser(f);
     e.preventDefault();

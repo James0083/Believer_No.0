@@ -10,6 +10,12 @@ window.SAIMUN_CONFIG = {
     coverSkipMinutes: 60      /* 이 시간 안에 다시 오면 표지를 건너뛴다 */
   },
 
+  sound: {
+    src: null,                /* 실제 배경음악 파일 경로. 비어 있으면 테스트용 오르골 소리를 쓴다 */
+    volume: .5,               /* 소리 조절 막대의 처음 위치 0~1 */
+    maxVolume: .32            /* 막대를 끝까지 올렸을 때의 실제 크기 0~1 */
+  },
+
   domain: null,                 /* 게임 도메인(saimun 영문 표기, 도메인 미정) */
   portal: {
     id: null,                   /* 포털 ID */
