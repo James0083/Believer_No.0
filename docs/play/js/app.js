@@ -212,7 +212,7 @@
       '<div class="field"><label for="pl-id">아이디</label><input id="pl-id" autocomplete="username"></div>' +
       '<div class="field"><label for="pl-pw">비밀번호</label><input id="pl-pw" type="password" autocomplete="current-password"></div>' +
       '<button class="btn" type="submit">로그인</button><p class="msg" role="status"></p>' +
-      '<p class="note">명함 뒷면의 비밀번호를 입력하세요.' + (C.portal.password == null ? " " + TBD : "") + '</p></form><p class="login-links"><a href="#/portal/home">사이문 홈</a><a href="#/portal/news">뉴스</a></p></main>' + helpFab() };
+      (C.portal.password == null ? '<p class="note">비밀번호 ' + TBD + "</p>" : "") + '</form><p class="login-links"><a href="#/portal/home">사이문 홈</a><a href="#/portal/news">뉴스</a></p></main>' + helpFab() };
   };
 
   function dummyTag() { return '<span class="dummy" title="임시로 채운 자리입니다">더미</span>'; }
@@ -752,6 +752,14 @@
   document.addEventListener("input", function (e) {
     if (e.target.hasAttribute("data-vol")) { Sound.set(Number(e.target.value) / 100); showSound(); }
   });
+  /* 빈칸이 있으면 안내하고 그 칸으로 옮긴다 */
+  function blank(f, m, list) {
+    return list.some(function (x) {
+      var el = f.querySelector(x[0]);
+      if (el.value.trim()) return false;
+      m.textContent = x[1]; el.focus(); return true;
+    });
+  }
   document.addEventListener("submit", function (e) {
     var f = e.target, m = msgOf(f), inB = inBrowser(f);
     e.preventDefault();
@@ -762,6 +770,7 @@
       f.querySelector(".code-box").classList.add("bad"); ci.setAttribute("aria-invalid", "true"); ci.focus(); ci.select();
     } else if (f.id === "portal-login") {
       var id = f.querySelector("#pl-id").value, pw = f.querySelector("#pl-pw").value;
+      if (blank(f, m, [["#pl-id", "아이디를 입력하세요."], ["#pl-pw", "비밀번호를 입력하세요."]])) return;
       var idOk = C.portal.id == null || id.trim() === C.portal.id;
       if (idOk && check(C.portal.password, pw)) { ss("saimun.portal", "1"); reach("portal"); ss("saimun.portal.id", id.trim()); nav(inB, "#/portal/mail"); }
       else m.textContent = C.portal.password == null ? "비밀번호 값이 정해지지 않았습니다." : "아이디 또는 비밀번호가 맞지 않습니다.";
@@ -769,15 +778,18 @@
       var q = f.querySelector("#q").value.trim();
       if (q) nav(inB, "#/portal/search/" + encodeURIComponent(q));
     } else if (f.id === "member-login") {
+      if (blank(f, m, [["#ml-id", "신도 ID를 입력하세요."], ["#ml-pw", "비밀번호를 입력하세요."]])) return;
       if (check(C.member.password, f.querySelector("#ml-pw").value)) { ss("saimun.member", "1"); reach("member"); nav(inB, "#/yeonseong/member"); }
       else m.textContent = C.member.password == null ? "비밀번호 값이 정해지지 않았습니다." : "계정 정보가 맞지 않습니다.";
     } else if (f.id === "vault-gate") {
       if (!materialsOk()) { m.textContent = "아직 확인하지 못한 자료가 있습니다."; return; }
+      if (blank(f, m, [["#vc", "인증 코드를 입력하세요."]])) return;
       if (check(C.vault.authCode, f.querySelector("#vc").value)) { ls("saimun.vault", "1"); reach("vault"); refresh(inB); }
       else m.textContent = C.vault.authCode == null ? "인증 코드 값이 정해지지 않았습니다." : "코드가 맞지 않습니다.";
     } else if (f.hasAttribute("data-auth")) {
       var key = f.getAttribute("data-auth");
       var pwv = key === "journal" ? C.journal.password : C.member.password;
+      if (blank(f, m, [["#a-id-" + key, "열람 계정을 입력하세요."], ["#a-pw-" + key, "비밀번호를 입력하세요."]])) return;
       if (check(pwv, f.querySelector('input[type="password"]').value)) { ss("saimun.auth." + key, "1"); refresh(inB); }
       else m.textContent = pwv == null ? "비밀번호 값이 정해지지 않았습니다." : "계정 정보가 맞지 않습니다.";
     }

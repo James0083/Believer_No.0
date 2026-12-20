@@ -12,14 +12,15 @@
 .p-search button:hover,[data-site="portal"] .btn:hover{background:var(--pd)}
 .p-menu{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .p-menu .p-in{display:flex;justify-content:space-between;align-items:center;gap:1rem}
-.p-menu nav{display:flex;flex-wrap:wrap;gap:0 1.5rem}
-.p-menu nav a,.p-menu .off{display:block;padding:.65rem 0;border-bottom:3px solid transparent;margin-bottom:-1px;text-decoration:none;font-weight:700;color:#333}
+.p-menu nav{display:flex;flex-wrap:wrap;--px:.75rem;margin-left:calc(var(--px)*-1)}
+.p-menu nav a,.p-menu .off{display:block;position:relative;padding:.75rem var(--px);text-decoration:none;font-weight:700;color:#333}
 .p-menu nav a:hover{color:var(--pa)}
-.p-menu nav a[aria-current="page"]{color:var(--pa);border-color:var(--pb)}
+.p-menu nav a[aria-current="page"]{color:var(--pa)}
+.p-menu nav a[aria-current="page"]::after{content:"";position:absolute;left:var(--px);right:var(--px);bottom:-1px;height:3px;background:var(--pb)}
 .p-menu .off{font-weight:400;color:#707070;cursor:default}
 .p-top .who{flex:none;font-size:.85rem;color:var(--sub)}
-.p-top .who a{color:#333;text-decoration:none}.p-top .who a:hover{text-decoration:underline}
-.p-top .who button{margin-left:.4rem;border:1px solid #ccc;background:#fff;color:#333;border-radius:4px;padding:.25rem .6rem;font-size:.82rem}
+.p-top .who a{display:inline-block;padding:.75rem;margin-right:-.75rem;color:#333;text-decoration:none}.p-top .who a:hover{text-decoration:underline}
+.p-top .who button{margin-left:.4rem;border:1px solid #ccc;background:#fff;color:#333;border-radius:4px;min-height:2.25rem;padding:.25rem .75rem;font-size:.82rem}
 .p-wrap{max-width:66rem;margin:0 auto;padding:1.2rem clamp(1rem,3vw,1.5rem) 2.5rem}
 .p-foot{padding:1.2rem;border-top:1px solid var(--line);text-align:center;font-size:.78rem;letter-spacing:.04em;color:var(--sub)}
 .p-grid{display:grid;gap:1rem;align-items:start;grid-template-columns:minmax(0,1fr) 17rem}
@@ -101,10 +102,12 @@
 @media (max-width:760px){
   .p-head{flex-direction:column;align-items:stretch;gap:.8rem;padding-top:1rem;padding-bottom:.9rem}
   .p-search{flex:none;max-width:none}
-  .p-menu nav{flex-wrap:nowrap;gap:1.1rem}.p-menu nav .off{display:none}
+  .p-menu nav{flex-wrap:nowrap;--px:1rem}.p-top .who button{min-height:2.75rem}.p-menu nav .off{display:none}
   .p-grid,.mail-box{grid-template-columns:1fr}
   .news-card.lead{grid-template-columns:1fr;gap:.8rem}
   .mail-cols{display:none}.mail-list{border-top:1px solid #333}
   .mail-list li a{grid-template-columns:.625rem 1fr auto;gap:0 .7rem}.mail-list li a>:nth-child(3){grid-column:2;grid-row:2}
   .mail-body{padding:1.1rem}.mail-body~*,.mail-box:has(.mail-body) .mail-side{display:none}
 }
+/* 아주 좁은 휴대폰: 메뉴가 두 줄로 꺾이지 않게 아이디를 숨긴다 */
+@media (max-width:360px){.p-top .who>span{display:none}}

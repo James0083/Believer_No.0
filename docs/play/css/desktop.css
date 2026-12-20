@@ -46,7 +46,12 @@
 .bw-view [data-site]{min-height:0}
 .bw-view .help-fab{display:none}
 .bw-view .skip{display:none}
-.bw-view[data-site="portal"]{background:#f5f6f8;scrollbar-gutter:stable}
+.bw-view[data-site="portal"]{background:#f5f6f8}
+/* 스크롤 막대(15px)가 생기거나 없어져도 내용의 위치가 움직이지 않게, 창 너비를 기준으로 자리를 잡는다 */
+@media (min-width:761px){
+  .bw{container-type:inline-size}
+  .bw-view .p-in,.bw-view .p-wrap{max-width:min(66rem,calc(100cqw - 15px));margin-left:max(0px,calc((100cqw - 15px - 66rem)/2))}
+}
 .bw-view[data-site="yeonseong"]{background:#fff8ec}
 @media (max-width:760px){
   .bw{left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto!important;height:auto!important;border-radius:0}

@@ -11,6 +11,7 @@
 .y-nav a:hover{background:#fdebd0}
 .y-nav a[aria-current="page"]{background:var(--sun);color:#fff}
 .y-nav a.member{border:1.5px solid var(--lotus);color:#a64566}
+.y-nav a.member[aria-current="page"]{border-color:#a64566;background:#a64566;color:#fff}
 .y-hero{background:linear-gradient(180deg,#ffe9c4 0,#fff1d8 55%,var(--cream) 100%);text-align:center;padding:3.5rem 1rem 3rem}
 .y-hero img{width:min(11rem,50vw);height:auto;margin-bottom:1rem}
 .y-hero h1{font-size:clamp(1.5rem,4.5vw,2.2rem);line-height:1.5;max-width:30rem;margin:0 auto .8rem;font-weight:700}
