@@ -45,9 +45,6 @@ window.SAIMUN_CONFIG = {
     requiredMaterialKeys: ["roster", "confession", "messages", "recontact"]   /* 코드와 함께 확인해야 하는 자료. 보관함을 열 때 필요한 간부 번호가 모두 여기서 나온다 */
   },
   recontact: { date: "2016.10.21 (금)", time: "오후 6:40" },   /* 재연락 문자. 본문은 content.js */
-  /* 결말: 모든 사건을 추리하고 박수철이 납치된 곳을 찾았을 때 열린다. 값이 정해지면 previewWhenUnset을 false로. */
-  ending: {
-    requiredClueKeys: [],       /* 모두 확인해야 하는 단서의 키(미정) */
-    abductionPlace: null        /* 박수철이 납치된 곳(미정) */
-  }
+  /* 결말은 신도 전용 기록과 보관함 자료를 모두 열면 메일로 열린다. 정답과 원문은 js/ending-data.js(감싸 둠) */
+  ending: {}
 };

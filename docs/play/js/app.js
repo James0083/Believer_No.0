@@ -425,7 +425,7 @@
     if (ss("saimun.portal") === "1") reach("portal");
     if (ss("saimun.member") === "1") reach("member");
     if (ls("saimun.vault") === "1") reach("vault");
-    if (ss("saimun.end.choice")) reach("ending");
+    if (endState().step === "mail") reach("ending");
     var d = readList("saimun.progress"), now = 0;
     X.hints.forEach(function (h, i) { if (d.indexOf(h.id) >= 0) now = i + 1; });
     return { done: d, now: now, total: X.hints.length };
@@ -493,31 +493,82 @@
     return vWrap("2013년 메시지", tabs + gated("after-" + tab, "수신자 계정으로 열기", esc(m.to) + " 수신본은 수신자 계정으로만 열립니다.", msg));
   });
 
-  /* 결말: 모든 사건을 추리하고 납치된 곳을 찾은 뒤 */
-  function endingOk() {
-    var E = C.ending, req = E.requiredClueKeys || [];
-    if (!req.length || E.abductionPlace == null || E.abductionPlace === "") return preview();
-    var s = seenKeys();
-    return req.every(function (k) { return s.indexOf(k) >= 0; });
+  /* 결말 (정본 9.2.14 q1·q2): 갇힌 곳 짚기 → 박수철의 전화 → 빈칸 기사 → 기사 → 마지막 두 줄.
+     원문은 js/ending-data.js에 감싸 두었다(스포일러). 진행은 saimun.end에 저장한다 */
+  var END = null;
+  function endData() {
+    if (END) return END;
+    try { var b = atob(window.SAIMUN_END || ""), u = new Uint8Array(b.length); for (var k = 0; k < b.length; k++) u[k] = b.charCodeAt(k); END = JSON.parse(new TextDecoder().decode(u)); } catch (e) { END = null; }
+    return END;
+  }
+  function endState(v) { if (v === undefined) { try { return JSON.parse(ls("saimun.end") || "{}"); } catch (e) { return {}; } } ls("saimun.end", JSON.stringify(v)); }
+  function endSet(k, v) { var st = endState(); st[k] = v; endState(st); }
+  function endingOk() { return allSeen() || preview(); }
+  /* 플레이어용 도면(연성회_도면_플레이어용.pdf)의 본관 방 이름. 계단·승강장 같은 통로는 뺐다 */
+  var PLAN = [
+    ["B1", "지하 1층", [["b1-archive", "자료실", "교단 문서 · 접근 제한"], ["b1-machine", "기계실", "보일러 · 공조"], ["b1-water", "저수조실", "소방펌프"], ["b1-storage", "대형창고", "봉사물품 보관 · 장비 반출입"], ["b1-electric", "전기실", "수배전반"], ["b1-server", "전산실", "서버 · 네트워크"], ["b1-wait", "대기 · 임시보관", ""], ["b1-wc", "화장실", ""]]],
+    ["1F", "1층", [["1f-hall", "여명의식 대강당", "제단"], ["1f-prep", "의식 준비실", "내부 전용"], ["1f-small", "소창고", "관계자 전용"], ["1f-lobby", "로비 · 안내", "외부인 출입 가능"], ["1f-service", "봉사 안내 사무실", "봉사 준비 · 물품 배분"], ["1f-office", "사무실", "봉사 담당"], ["1f-guard", "방재 · 경비실", ""], ["1f-wc", "화장실", ""]]],
+    ["2F", "2층", [["2f-archive", "자료실", "잠금 서고"], ["2f-moon", "문재성 사무실", "관리 · 인사"], ["2f-han", "한미정 사무실", "재정"], ["2f-edu", "교육실", ""], ["2f-pray", "기도실", "소모임"], ["2f-hsh", "한상훈 사무실", ""], ["2f-go", "고예진 사무실", ""], ["2f-pantry", "탕비실", "인쇄 · 복사"], ["2f-conf", "연화고백실", ""], ["2f-wc", "화장실", ""]]],
+    ["3F", "3층", [["3f-office", "사무실", "관계자 전용"], ["3f-sec", "비서실", ""], ["3f-chief", "집무실", "관계자 전용"], ["3f-wait", "대기실", ""], ["3f-meet", "회의실", ""], ["3f-lee", "이정호 사무실", ""], ["3f-wc", "화장실", ""]]]
+  ];
+  function endLines(who, lines) { return lines.map(function (l) { return '<p><b>' + who + "</b> " + esc(l) + "</p>"; }).join(""); }
+  function endPlace(D, st) {
+    var fl = st.floor || "1F", miss = st.miss || [];
+    var tabs = '<div class="plan-tabs" role="group" aria-label="층 고르기">' + PLAN.map(function (f) { return '<button type="button" class="btn" data-floor="' + f[0] + '" aria-pressed="' + (f[0] === fl) + '">' + f[0] + "</button>"; }).join("") + "</div>";
+    var floor = PLAN.filter(function (f) { return f[0] === fl; })[0];
+    var rooms = '<ul class="plan">' + floor[2].map(function (r) {
+      var x = miss.indexOf(r[0]) >= 0;
+      return '<li><button type="button" class="room' + (x ? " miss" : "") + '" data-room="' + r[0] + '"' + (x ? ' aria-describedby="end-msg"' : "") + "><b>" + r[1] + "</b>" + (r[2] ? "<small>" + r[2] + "</small>" : "") + (x ? '<span class="sr-only"> (없었음)</span>' : "") + "</button></li>";
+    }).join("") + "</ul>";
+    return '<section class="end-step" aria-labelledby="ep"><h2 id="ep">갇힌 곳 알리기</h2><p>' + esc(D.place.intro) + "</p>" +
+      '<p class="plan-cap">연성회 본관 · ' + floor[1] + "</p>" + tabs + rooms +
+      '<p class="msg end-msg" id="end-msg" role="status">' + (st.lastMiss ? esc(D.place.wrong) : "") + "</p></section>";
+  }
+  function endCall(D, st) {
+    var out = '<section class="end-step" aria-labelledby="ec"><h2 id="ec">박수철의 전화</h2><div class="end-scene">' + endLines("박수철", D.call.lines);
+    if (!st.who) {
+      return out + '</div><div class="end-btns" role="group" aria-label="누가 그랬어?">' + D.suspects.map(function (n) { return '<button class="btn end-btn" type="button" data-who="' + esc(n) + '">' + esc(n) + "</button>"; }).join("") + "</div></section>";
+    }
+    var right = st.who === D.call.culprit;
+    out += '<p class="you"><b>나</b> ' + esc(st.who) + "</p>" + endLines("박수철", right ? [D.call.right] : [D.call.wrong[st.who] || "", D.call.wrongTail]) + endLines("박수철", [D.call.handoff]) + "</div>";
+    return out + (st.step === "call" ? '<p><button class="btn end-next" type="button" data-end-go="draft">기사 초고 열기</button></p>' : "") + "</section>";
+  }
+  function endDraft(D, st) {
+    var picks = st.picks || {};
+    var opt = function (list, cur, ph) { return '<option value="">' + ph + "</option>" + list.map(function (o) { var v = o.push ? o[0] : o, t = o.push ? o[1] : o; return '<option value="' + esc(v) + '"' + (cur === v ? " selected" : "") + ">" + esc(t) + "</option>"; }).join(""); };
+    var rows = D.cases.map(function (c, i) {
+      var p = picks[c.id] || {};
+      return '<fieldset class="blank"><legend>' + esc(c.text) + "</legend>" +
+        '<label for="bw-' + i + '">이름</label><select id="bw-' + i + '" name="' + c.id + '-who"' + (st.judged ? " disabled" : "") + ">" + opt(D.suspects, p.who, "누구") + "</select>" +
+        '<label for="be-' + i + '">근거 자료</label><select id="be-' + i + '" name="' + c.id + '-ev"' + (st.judged ? " disabled" : "") + ">" + opt(D.evidence, p.ev, "어느 기록") + "</select></fieldset>";
+    }).join("");
+    var form = '<form id="end-draft" novalidate>' + rows + (st.judged ? "" : '<p><button class="btn end-next" type="submit">편집장에게 넘기기</button> <span class="msg" role="status"></span></p>') + "</form>";
+    var verdict = st.judged ? '<div class="end-scene"><p><b>편집장</b> ' + esc(D.editor[st.score]) + "</p></div>" + (st.step === "draft" ? '<p><button class="btn end-next" type="button" data-end-go="article">기사 내보내기</button></p>' : "") : "";
+    return '<section class="end-step" aria-labelledby="ed"><h2 id="ed">기사 초고</h2><p>사건마다 이름과 근거 자료를 하나씩 채워 주세요. 한 번 넘기면 고칠 수 없습니다.</p>' + form + verdict + "</section>";
+  }
+  function endArticle(D, st) {
+    var A = D.article;
+    return '<article class="end-article" aria-labelledby="ea"><p class="art-date">사이문 뉴스 · ' + esc(A.date) + '</p><h2 id="ea">' + esc(A.title) + "</h2>" + A.body.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + '<p class="art-credit">' + esc(A.credit) + "</p></article>" +
+      (st.step === "article" ? '<p><button class="btn end-next" type="button" data-end-go="mail">새 메일 1통</button></p>' : "");
   }
   views.ending = function () {
-    var E = C.ending;
-    if (!endingOk()) {
-      return { site: "ending", html: '<main class="end-wrap"><h1>아직 열 수 없습니다</h1><p>모든 사건을 추리하고 납치된 곳을 찾으면 이 장면이 열립니다.</p><p><a class="btn btn-ghost" href="#/desktop">데스크탑으로</a></p></main>' };
+    var D = endData();
+    if (!endingOk() || !D) {
+      return { site: "ending", html: '<main class="end-wrap"><h1>아직 열 수 없습니다</h1><p>남아 있는 기록을 모두 열어 보면 메일함에 새 메일이 옵니다.</p><p><a class="btn btn-ghost" href="#/desktop">데스크탑으로</a></p></main>' };
     }
-    var chosen = ss("saimun.end.choice");
-    var result = "";
-    if (chosen === "news") result = '<div class="end-result" role="status"><h2>뉴스로 내보냈습니다</h2><p>[결과 장면 · ' + PEND + "]</p></div>";
-    else if (chosen === "police") result = '<div class="end-result" role="status"><h2>경찰에 신고했습니다</h2><p>[결과 장면 · ' + PEND + "]</p></div>";
-    var choices = chosen ? "" :
-      '<section class="end-choice" aria-labelledby="ec"><h2 id="ec">어떻게 하시겠습니까</h2><div class="end-btns">' +
-      '<button class="btn end-btn" type="button" data-choice="news"><strong>뉴스로 내보내기</strong></button>' +
-      '<button class="btn end-btn" type="button" data-choice="police"><strong>경찰에 신고하기</strong></button></div></section>';
-    return { site: "ending", html: '<main class="end-wrap"><p class="crumb">《연성회 기자 실종사건》</p><h1>사건의 전말</h1>' +
-      '<section class="end-scene" aria-labelledby="es"><h2 id="es">박수철의 이야기</h2><p>[전말 확인 장면 · 본문 제작 대기]</p></section>' +
-      '<p class="end-cond">조건 · 확인해야 할 단서 ' + ((E.requiredClueKeys || []).length ? esc(String(E.requiredClueKeys.length)) + "건" : TBD) + " · 납치 장소 " + val(E.abductionPlace) + "</p>" +
-      choices + result + '<p style="margin-top:2.5rem"><a class="btn btn-ghost" href="#/desktop">데스크탑으로</a></p></main>' };
+    var st = endState(), step = st.step || "place", order = ["place", "call", "draft", "article", "mail"], at = order.indexOf(step);
+    if (step === "mail") {
+      return { site: "ending", title: "새 메일", html: '<main class="end-wrap end-last"><p class="crumb">받은메일함 · 보낸 사람 표시 없음</p>' + D.mail.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + "</main>" };
+    }
+    var html = '<main class="end-wrap"><p class="crumb">《연성회 기자 실종사건》</p><h1>사건의 전말</h1>';
+    if (at === 0) html += endPlace(D, st);
+    else html += '<section class="end-step"><h2>갇힌 곳 알리기</h2><div class="end-scene">' + D.place.right.map(function (l) { return "<p>" + esc(l) + "</p>"; }).join("") + "</div></section>";
+    if (at >= 1) html += endCall(D, st);
+    if (at >= 2) html += endDraft(D, st);
+    if (at >= 3) html += endArticle(D, st);
+    return { site: "ending", html: html + "</main>" };
   };
+  function endFocus(sel) { setTimeout(function () { var el = document.querySelector(sel); if (el) { el.setAttribute("tabindex", "-1"); el.focus(); el.scrollIntoView({ block: "start", behavior: "smooth" }); } }, 350); }
 
   /* ---------- 데스크탑과 브라우저 ---------- */
   var B = { open: false, min: false, stack: [], path: "#/portal/home" };
@@ -851,7 +902,18 @@
       if (!t.classList.contains("sure")) { t.classList.add("sure"); t.textContent = "한 번 더 누르면 진행도와 메모가 모두 지워집니다"; return; }
       resetAll(); return;
     }
-    if (t.hasAttribute("data-choice")) { ss("saimun.end.choice", t.getAttribute("data-choice")); reach("ending"); route(); return; }
+    if (t.hasAttribute("data-floor")) { endSet("floor", t.getAttribute("data-floor")); route(); return; }
+    if (t.hasAttribute("data-room")) {
+      var rid = t.getAttribute("data-room"), es = endState();
+      if (rid === endData().place.answer) { es.step = "call"; es.lastMiss = false; endState(es); route(); endFocus("#ec"); return; }
+      es.miss = (es.miss || []).concat(es.miss && es.miss.indexOf(rid) >= 0 ? [] : [rid]); es.lastMiss = true; endState(es); route();
+      setTimeout(function () { var b2 = document.querySelector('[data-room="' + rid + '"]'); if (b2) b2.focus(); }, 350); return;
+    }
+    if (t.hasAttribute("data-who")) { var ew = endState(); if (!ew.who) { ew.who = t.getAttribute("data-who"); endState(ew); } route(); endFocus(".you"); return; }
+    if (t.hasAttribute("data-end-go")) {
+      var go = t.getAttribute("data-end-go"); endSet("step", go); if (go === "mail") reach("ending"); route();
+      if (go !== "mail") endFocus(go === "draft" ? "#ed" : "#ea"); else endFocus(".end-last"); return;
+    }
     if (inB && t.tagName === "A") {
       var hh = t.getAttribute("href") || "";
       if (hh.indexOf("#/") === 0) { e.preventDefault(); bwGo(hh); }
@@ -886,6 +948,12 @@
   document.addEventListener("submit", function (e) {
     var f = e.target, m = msgOf(f), inB = inBrowser(f);
     e.preventDefault();
+    if (f.id === "end-draft") {
+      var D2 = endData(), picks = {}, empty = 0, score = 0;
+      D2.cases.forEach(function (c) { var w = f.elements[c.id + "-who"].value, v = f.elements[c.id + "-ev"].value; empty += (w ? 0 : 1) + (v ? 0 : 1); picks[c.id] = { who: w, ev: v }; if (w === D2.call.culprit && c.ok.indexOf(v) >= 0) score++; });
+      if (empty) { m.textContent = "빈칸이 " + empty + "곳 남아 있습니다."; return; }
+      var sd = endState(); sd.picks = picks; sd.judged = true; sd.score = score; endState(sd); route(); endFocus("#ed"); return;
+    }
     if (f.id === "case-code") {
       var ci = f.querySelector("#cc"), cm = f.querySelector(".code-msg"), given = ci.value.trim();
       if (given && check(C.caseBook.code, given)) { enterCase(); return; }
